@@ -8,6 +8,7 @@ import sys
 
 from songs import SONGS as S1
 from songs2 import SONGS as S2
+from songs3 import SONGS as S3
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SF2 = os.environ.get('SF2', '/usr/share/sounds/sf2/FluidR3_GM.sf2')
@@ -46,7 +47,7 @@ def build(name, factory):
 
 if __name__ == '__main__':
     only = [a for a in sys.argv[1:] if not a.startswith('--')]
-    for name, factory in S1 + S2:
+    for name, factory in S1 + S2 + S3:
         if only and not any(name.startswith(o) for o in only):
             continue
         n, title, bpm, ls, le, total = build(name, factory)
