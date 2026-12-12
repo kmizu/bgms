@@ -1,5 +1,5 @@
 <title>夜会の庭</title>
-<meta name="claude:search" content="秋の夜の城を音と光で歩く、静かに過ごすためのアプリ。灯りのともる唐門と提灯、御殿前の玉砂利に映る鶴や花の光、池に映る紅葉の三つの場所を巡る。水音、松風、虫の声、琴、遠い鐘、砂利の足音が自動で鳴り続ける。場所、季節、提灯の数、各音の大きさ、呼吸に合わせた明滅、タイマーを調整できる。環境音アプリ、アンビエント、瞑想、リラックス用。">
+<meta name="claude:search" content="秋の夜の城を音と光で歩く、静かに過ごすためのアプリ。金色に照らされた唐門と白い提灯、光の帯が流れる砂利道、紅葉と松が池に映る庭園、龍や鶴や金雲が地面を動く御殿前の四つの場所を巡る。水音、松風、虫の声、琴、遠い鐘、砂利の足音が自動で鳴り続ける。場所、季節、提灯の数、各音の大きさ、呼吸に合わせた明滅、タイマーを調整できる。環境音アプリ、アンビエント、瞑想、リラックス用。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
 <style>
@@ -66,11 +66,11 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:1.6rem}
 @media (prefers-reduced-motion:reduce){#gate,#bar,#sheet{transition:none}}
 </style>
 
-<canvas id="scene" aria-label="夜の城。灯りのともる門、玉砂利に映る光、池に映る紅葉"></canvas>
+<canvas id="scene" aria-label="夜の城。照らされた門と提灯、光の流れる道、池に映る紅葉、地面を動く光の絵"></canvas>
 
 <div id="gate">
   <h1>夜会の庭</h1>
-  <p>秋の夜の城を歩きます。灯りのともる唐門、御殿の前の玉砂利に映る鶴や花、池に映る紅葉。水の音、松を渡る風、遠くの鐘。何もしなくていい時間のための場所です。イヤホンか、小さめの音のスピーカーでどうぞ。</p>
+  <p>秋の夜の城を歩きます。金色に照らされた唐門と白い提灯、砂利の上を流れていく光の帯、池に映る紅葉と松、御殿の前の地面を泳ぐ龍と金雲。水の音、松を渡る風、遠くの鐘。何もしなくていい時間のための場所です。イヤホンか、小さめの音のスピーカーでどうぞ。</p>
   <button id="enter" type="button">門をくぐる</button>
 </div>
 
@@ -89,10 +89,11 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:1.6rem}
       <div class="chips" id="place">
         <button type="button" data-v="tour">巡る</button>
         <button type="button" data-v="gate">唐門</button>
-        <button type="button" data-v="plaza">車寄前</button>
+        <button type="button" data-v="path">光の道</button>
         <button type="button" data-v="garden">二の丸庭園</button>
+        <button type="button" data-v="plaza">車寄前</button>
       </div>
-      <p class="note">「巡る」は、唐門、御殿の車寄前、二の丸庭園を約1分ずつ歩いて回ります。場所のあいだは暗がりを歩きます。</p>
+      <p class="note">「巡る」は、唐門、光の道、二の丸庭園、御殿の車寄前を、実際の順路の順に約1分ずつ歩いて回ります。場所のあいだは暗がりを歩きます。</p>
     </div>
 
     <div class="group">
@@ -178,12 +179,12 @@ addEventListener('resize', resize); resize();
 const flick = (t, p) => .5 + .5 * (Math.sin(t * 1.7 + p) * .5 + Math.sin(t * 4.3 + p * 2.1) * .3 + Math.sin(t * 9.1 + p * 3.7) * .2);
 const breathAt = t => S.breath === 'on' ? .55 + .45 * (.5 - .5 * Math.cos(2 * Math.PI * t / 11)) : 1;
 const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-const PLACES = ['gate', 'plaza', 'garden'], STAY = 66;
+const PLACES = ['gate', 'path', 'garden', 'plaza'], STAY = 66;   // the order of the real route
 // touring: each place fades up out of the dark, holds, and fades away while you walk on
 function placeAt(t) {
   if (S.place !== 'tour') return {p: S.place, f: 1, walk: false};
-  const tau = ((t % STAY) + STAY) % STAY, k = Math.floor(t / STAY) % 3;
-  return {p: PLACES[(k + 3) % 3], f: sm(0, 5, tau) * (1 - sm(58, 63, tau)), walk: tau > 58.5 || tau < 2};
+  const tau = ((t % STAY) + STAY) % STAY, k = ((Math.floor(t / STAY) % 4) + 4) % 4;
+  return {p: PLACES[k], f: sm(0, 5, tau) * (1 - sm(58, 63, tau)), walk: tau > 58.5 || tau < 2};
 }
 function glow(x, y, r, rgb, a) {
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
@@ -242,166 +243,229 @@ function ground(y0, pools) {
   }
   g.globalCompositeOperation = 'source-over';
 }
-function chochin(x, y, r, f) {                      // round paper lantern
-  g.globalCompositeOperation = 'lighter'; glow(x, y, r * 4.2, '255,170,80', .3 * f);
+function chochin(x, yb, h, f) {                     // tall white paper lantern with an ink crest, on a stand
+  const w = h * .46, y = yb - h;
+  g.fillStyle = '#0b0a09'; g.fillRect(x - 1, yb, 2, h * .5);
+  g.globalCompositeOperation = 'lighter'; glow(x, y + h * .5, h * 2.1, '255,232,196', .26 * f);
   g.globalCompositeOperation = 'source-over';
-  const p = g.createRadialGradient(x, y + r * .15, r * .1, x, y, r * 1.05);
-  p.addColorStop(0, `rgba(255,226,170,${.6 + .4 * f})`); p.addColorStop(1, `rgba(244,140,56,${.5 + .4 * f})`);
-  g.fillStyle = p; g.beginPath(); g.ellipse(x, y, r * .84, r, 0, 0, 6.28); g.fill();
-  g.strokeStyle = 'rgba(90,40,10,.28)'; g.lineWidth = 1;
-  for (let k = -3; k <= 3; k++) { const yy = y + k * r * .25, hw = r * .84 * Math.sqrt(Math.max(0, 1 - (k * .25) ** 2)); g.beginPath(); g.moveTo(x - hw, yy); g.lineTo(x + hw, yy); g.stroke(); }
-  g.fillStyle = '#0b0a09'; g.fillRect(x - r * .42, y - r * 1.08, r * .84, r * .16); g.fillRect(x - r * .42, y + r * .92, r * .84, r * .16);
+  const p = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  p.addColorStop(0, `rgba(232,222,200,${.55 + .4 * f})`); p.addColorStop(.5, `rgba(255,250,236,${.65 + .35 * f})`); p.addColorStop(1, `rgba(226,214,190,${.55 + .4 * f})`);
+  g.fillStyle = p; g.beginPath(); g.roundRect(x - w / 2, y, w, h, w * .42); g.fill();
+  g.strokeStyle = 'rgba(120,104,80,.22)'; g.lineWidth = 1;
+  for (let k = 1; k < 14; k++) { const yy = y + h * k / 14; g.beginPath(); g.moveTo(x - w * .47, yy); g.lineTo(x + w * .47, yy); g.stroke(); }
+  g.strokeStyle = 'rgba(24,20,18,.82)'; g.lineWidth = Math.max(1, h * .014);   // interlaced-rings crest
+  for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.5708; g.beginPath(); g.arc(x + Math.cos(a) * w * .12, y + h * .47 + Math.sin(a) * w * .12, w * .17, 0, 6.28); g.stroke(); }
+  g.fillStyle = 'rgba(24,20,18,.8)'; g.fillRect(x - w * .2, y + h * .2, w * .4, h * .018); g.fillRect(x - w * .24, y + h * .76, w * .48, h * .022);
+  g.fillStyle = '#0b0a09'; g.fillRect(x - w * .3, y - h * .02, w * .6, h * .035); g.fillRect(x - w * .3, yb - h * .015, w * .6, h * .035);
+}
+function andon(x, yb, h, f) {                       // small white floor lantern, narrower at the top
+  g.globalCompositeOperation = 'lighter'; glow(x, yb - h * .4, h * 3.2, '255,236,204', .3 * f);
+  g.save(); g.translate(x, yb); g.scale(1, .3); glow(0, 0, h * 3.4, '255,236,204', .34 * f); g.restore();
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = `rgba(255,248,232,${.6 + .4 * f})`; g.beginPath(); g.moveTo(x - h * .36, yb); g.lineTo(x - h * .2, yb - h); g.lineTo(x + h * .2, yb - h); g.lineTo(x + h * .36, yb); g.closePath(); g.fill();
+  g.strokeStyle = '#141210'; g.lineWidth = Math.max(1, h * .07); g.stroke();
+  g.beginPath(); g.moveTo(x, yb); g.lineTo(x, yb - h); g.stroke();
 }
 
-/* 唐門: the lit gate and the lantern installation beside it */
+/* 唐門: closed for the night, gilded and lit, with the Yakai lanterns on either side */
 function sceneGate(t, se, gl, br) {
-  const u = Math.min(W, H * 1.4), y0 = H * .72, cx = W * .4, gw = u * .3, ph = u * .2, yb = y0 - ph - u * .036;
-  sky(t, se, y0, .86);
-  tree(t, W * .9, y0 - u * .3, u * .15, se.a, se.b, .55 * gl * br, 1);
-  // plaster wall with tiled cap
-  const wy = y0 - u * .115, wl = g.createLinearGradient(0, wy, 0, y0);
-  wl.addColorStop(0, `rgba(88,82,70,${.5 + .3 * gl})`); wl.addColorStop(1, `rgba(176,160,128,${.35 + .45 * gl * br})`);
+  const u = Math.min(W, H * 1.4), y0 = H * .74, cx = W * .5, gw = u * .34, ph = u * .22, yb = y0 - ph - u * .04, a = gl * br;
+  sky(t, se, y0, .9);
+  tree(t, W * .08, y0 - u * .26, u * .13, [110, 190, 90], [150, 210, 110], .45 * a, 2);
+  const wy = y0 - u * .13, wl = g.createLinearGradient(0, wy, 0, y0);
+  wl.addColorStop(0, `rgba(70,60,46,${.5 + .3 * gl})`); wl.addColorStop(1, `rgba(120,96,62,${.35 + .4 * a})`);
   g.fillStyle = '#0c0b0a'; g.fillRect(0, wy, W, y0 - wy); g.fillStyle = wl; g.fillRect(0, wy, W, y0 - wy);
-  g.fillStyle = '#0d0c0c'; g.fillRect(0, wy - u * .02, W, u * .024);
-  // gate body
-  g.fillStyle = '#100c09'; g.beginPath(); g.moveTo(cx - gw * .86, yb - u * .012); g.lineTo(cx - gw * .5, yb - u * .135); g.lineTo(cx + gw * .5, yb - u * .135); g.lineTo(cx + gw * .86, yb - u * .012); g.closePath(); g.fill();
-  g.fillStyle = '#14100c'; g.fillRect(cx - gw * .5, y0 - ph - u * .04, gw, ph + u * .04);
-  g.globalCompositeOperation = 'lighter'; glow(cx, y0, u * .34, '255,186,104', .3 * gl * br); g.globalCompositeOperation = 'source-over';
-  const lit = .35 + .6 * gl * br;
-  g.fillStyle = `rgba(74,46,26,${lit})`; g.fillRect(cx - gw * .42, y0 - ph, gw * .84, ph);
-  g.fillStyle = '#0c0907'; g.fillRect(cx - 1, y0 - ph, 2, ph);
-  g.fillStyle = `rgba(226,180,86,${.75 * lit})`;
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) { g.beginPath(); g.arc(cx - gw * .36 + c * gw * .103, y0 - ph * (.2 + r * .22), u * .0032, 0, 6.28); g.fill(); }
-  for (const sx of [-1, 1]) {
-    g.fillStyle = `rgba(58,34,20,${lit})`; g.fillRect(cx + sx * gw * .46 - gw * .04, y0 - ph, gw * .08, ph);
-    g.fillStyle = `rgba(226,180,86,${.85 * lit})`; g.fillRect(cx + sx * gw * .46 - gw * .045, y0 - ph, gw * .09, u * .01); g.fillRect(cx + sx * gw * .46 - gw * .045, y0 - u * .014, gw * .09, u * .014);
+  g.fillStyle = '#0d0c0c'; g.fillRect(0, wy - u * .024, W, u * .028);
+  g.fillStyle = `rgba(214,168,72,${.35 * a})`; g.fillRect(0, wy + u * .004, W, u * .004);
+  const lit = .35 + .65 * a, gold = k => `rgba(238,190,84,${k * lit})`;
+  g.fillStyle = '#100c09'; g.beginPath(); g.moveTo(cx - gw * .9, yb - u * .012); g.lineTo(cx - gw * .5, yb - u * .14); g.lineTo(cx + gw * .5, yb - u * .14); g.lineTo(cx + gw * .9, yb - u * .012); g.closePath(); g.fill();
+  g.fillStyle = '#14100c'; g.fillRect(cx - gw * .52, y0 - ph - u * .044, gw * 1.04, ph + u * .044);
+  g.globalCompositeOperation = 'lighter'; glow(cx, y0 - ph * .3, u * .42, '255,214,150', .3 * a); g.globalCompositeOperation = 'source-over';
+  // doors: dark lattice above, studded boards below
+  g.fillStyle = `rgba(66,48,34,${lit})`; g.fillRect(cx - gw * .4, y0 - ph, gw * .8, ph);
+  g.strokeStyle = `rgba(20,14,10,${.9})`; g.lineWidth = 1;
+  for (let i = 0; i <= 26; i++) { const x = cx - gw * .4 + gw * .8 * i / 26; g.beginPath(); g.moveTo(x, y0 - ph * .96); g.lineTo(x, y0 - ph * .62); g.stroke(); }
+  for (let j = 0; j <= 6; j++) { const y = y0 - ph * (.62 + .34 * j / 6); g.beginPath(); g.moveTo(cx - gw * .4, y); g.lineTo(cx + gw * .4, y); g.stroke(); }
+  g.fillStyle = '#0c0907'; g.fillRect(cx - 1.5, y0 - ph, 3, ph);
+  g.fillStyle = gold(.8);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 10; c++) { g.beginPath(); g.arc(cx - gw * .36 + c * gw * .08, y0 - ph * (.12 + r * .19), u * .003, 0, 6.28); g.fill(); }
+  g.fillRect(cx - gw * .4, y0 - ph * .6, gw * .8, u * .006);
+  for (const sx of [-1, 1]) {                           // pillars sheathed in gilt fittings
+    const px = cx + sx * gw * .46;
+    g.fillStyle = `rgba(40,26,16,${lit})`; g.fillRect(px - gw * .045, y0 - ph, gw * .09, ph);
+    g.fillStyle = gold(.95);
+    for (const k of [0, .3, .62, .93]) g.fillRect(px - gw * .05, y0 - ph * (1 - k), gw * .1, ph * (k === .93 ? .07 : .05));
   }
-  // the polychrome carvings under the gable
-  const cols = ['214,170,70', '60,140,112', '196,62,50', '236,230,214', '64,96,160'];
-  for (let i = 0; i < 16; i++) {
-    g.fillStyle = `rgba(${cols[(i * 3) % 5]},${(.45 + .2 * Math.sin(t * .4 + i)) * lit})`;
-    g.fillRect(cx - gw * .5 + i * gw / 16 + 1, y0 - ph - u * .036, gw / 16 - 2, u * .03);
+  const cols = ['238,190,84', '60,150,120', '200,60,50', '240,234,216', '70,110,180'];
+  g.fillStyle = gold(.9); g.fillRect(cx - gw * .56, y0 - ph - u * .046, gw * 1.12, u * .008);
+  for (let i = 0; i < 20; i++) {                        // the polychrome carvings
+    g.fillStyle = `rgba(${cols[(i * 3) % 5]},${(.5 + .2 * Math.sin(t * .4 + i)) * lit})`;
+    g.fillRect(cx - gw * .5 + i * gw / 20 + 1, y0 - ph - u * .036, gw / 20 - 2, u * .03);
   }
-  gable(cx, yb, gw, u, .9 * lit);
-  for (let i = 0; i < 7; i++) {
-    g.fillStyle = `rgba(${cols[i % 5]},${.6 * lit})`;
-    g.beginPath(); g.arc(cx + (i - 3) * gw * .07, yb - u * .03 - (3 - Math.abs(i - 3)) * u * .012, u * .008, 0, 6.28); g.fill();
+  gable(cx, yb, gw, u, .95 * lit);
+  for (let i = 0; i < 9; i++) {
+    g.fillStyle = `rgba(${cols[i % 5]},${.7 * lit})`;
+    g.beginPath(); g.arc(cx + (i - 4) * gw * .06, yb - u * .028 - (4 - Math.abs(i - 4)) * u * .011, u * .008, 0, 6.28); g.fill();
   }
-  // lantern installation on a stepped rack
-  const n = S.lamps, r = u * .032, colsN = Math.ceil(n / 3), x0 = cx + gw * .98;
-  const pools = [[cx, u * .5, '255,190,110', .26 * gl * br]];
-  for (let i = 0; i < n; i++) {
-    const c = Math.floor(i / 3), row = i % 3, x = x0 + c * r * 2.3 + row * r * .5, y = y0 - r * 1.5 - row * r * 2.35;
-    if (row === 0) { g.fillStyle = '#0b0a09'; g.fillRect(x - 1, y0 - r * 7.4, 2, r * 7.4); }
-    chochin(x, y, r, (.78 + .22 * flick(t, i * 2.4)) * gl * br);
+  g.fillStyle = gold(1); g.beginPath(); g.arc(cx, yb - u * .15, u * .012, 0, 6.28); g.fill();
+  g.fillStyle = '#141210'; g.fillRect(cx - u * .02, yb - u * .14, u * .04, u * .01);
+  const side = Math.max(1, Math.min(5, Math.round(S.lamps / 3))), lh = u * .17, pools = [[cx, u * .6, '255,214,150', .26 * a]];
+  for (const sx of [-1, 1]) for (let i = 0; i < side; i++) {
+    const x = cx + sx * (gw * .78 + i * lh * .78);
+    chochin(x, y0 - lh * .12, lh, (.86 + .14 * flick(t * .5, i * 2.4 + sx)) * a);
+    pools.push([x, lh * 1.5, '255,232,196', .2 * a]);
   }
-  pools.push([x0 + colsN * r * 1.2, u * .08 * colsN + u * .16, '255,170,80', .3 * gl * br]);
   ground(y0, pools);
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const z = .25 + i * .3, x = cx + sx * W * (.16 + .3 * z), y = y0 + (H - y0) * z * .8;
+    andon(x, y, u * (.024 + .03 * z), (.86 + .14 * flick(t * .5, i + sx)) * a);
+  }
   return y0;
 }
 
-/* 車寄前: creatures and flowers of the screen paintings, cast on the gravel */
+/* 光の道: bands of coloured light flow away along the gravel, leading you on */
+function scenePath(t, se, gl, br) {
+  const u = Math.min(W, H * 1.4), y0 = H * .44, a = gl * br, vx = W * .46;
+  sky(t, se, y0, .2);
+  g.fillStyle = '#070910'; g.beginPath(); g.moveTo(0, y0);
+  for (let i = 0; i <= 90; i++) g.lineTo(W * i / 90, y0 - u * (.06 + .018 * Math.sin(i * .21) + .008 * Math.sin(i * .57 + 1)));
+  g.lineTo(W, y0); g.closePath(); g.fill();
+  tree(t, W * .7, y0 - u * .2, u * .13, [240, 110, 40], [250, 170, 60], .8 * a, 3);
+  tree(t, W * .9, y0 - u * .17, u * .16, [110, 190, 90], [160, 210, 110], .6 * a, 5);
+  g.fillStyle = '#0a0c12'; g.fillRect(vx - u * .05, y0 - u * .03, u * .1, u * .03);
+  g.globalCompositeOperation = 'lighter'; glow(vx, y0 - u * .008, u * .06, '255,190,110', .5 * a); g.globalCompositeOperation = 'source-over';
+  const gr = g.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, '#0b0c10'); gr.addColorStop(1, '#040406');
+  g.fillStyle = gr; g.fillRect(0, y0, W, H - y0);
+  const edge = (z, s) => vx + s * W * (.012 + .62 * z), yz = z => y0 + (H - y0) * z;
+  g.fillStyle = '#0c0d10'; g.beginPath(); g.moveTo(edge(0, -1), y0); g.lineTo(edge(1, -1), H); g.lineTo(0, H); g.lineTo(0, y0 + (H - y0) * .1); g.closePath(); g.fill();   // embankment
+  g.globalCompositeOperation = 'lighter';
+  const N = 9, mix = (c1, c2, k) => c1.map((v, i) => Math.round(v + (c2[i] - v) * k));
+  for (let k = 0; k < N; k++) {
+    const z0 = 1 - ((k / N + t * .022) % 1), zz = z0 * z0, th = .03 + .13 * zz;       // bands drift toward the far gate
+    const c = mix([200, 70, 255], [60, 230, 235], zz), al = (.5 + .35 * zz) * Math.min(1, z0 * 6) * Math.min(1, (1 - z0) * 5) * a;
+    const y1 = yz(zz), y2 = yz(Math.min(1, zz + th));
+    const b = g.createLinearGradient(0, y1, 0, y2);
+    b.addColorStop(0, `rgba(${c},0)`); b.addColorStop(.5, `rgba(${c},${al})`); b.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = b; g.beginPath(); g.moveTo(edge(zz, -1), y1); g.lineTo(edge(zz, 1), y1); g.lineTo(edge(zz + th, 1), y2); g.lineTo(edge(zz + th, -1), y2); g.closePath(); g.fill();
+  }
+  for (const s of gravel) {                              // pale gravel catching the light
+    const zz = s.z * s.z, x = edge(zz, s.x * 2 - 1);
+    g.fillStyle = `rgba(230,236,255,${.22 * s.a * (.4 + zz) * a})`; g.fillRect(x, yz(zz), 1 + zz * 2, 1 + zz);
+  }
+  g.globalCompositeOperation = 'source-over';
+  const n = Math.max(2, Math.min(7, Math.round(S.lamps / 2)));
+  for (let i = n - 1; i >= 0; i--) for (const s of [-1, 1]) {
+    const z = Math.pow((i + .6) / n, 1.8);
+    andon(edge(z, s * 1.04), yz(z), u * (.008 + .05 * z), (.86 + .14 * flick(t * .5, i * 1.7 + s)) * a);
+  }
+  return y0;
+}
+
+/* 二の丸庭園: red maples and green pines over pale rocks, doubled in the pond */
+function sceneGarden(t, se, gl, br) {
+  const u = Math.min(W, H * 1.4), y0 = H * .56, a = gl * br, fall = S.season === 'autumn';
+  sky(t, se, y0, .14);
+  g.fillStyle = '#080b12'; g.beginPath(); g.moveTo(0, y0);
+  for (let i = 0; i <= 90; i++) g.lineTo(W * i / 90, y0 - u * (.075 + .022 * Math.sin(i * .37) + .012 * Math.sin(i * .93 + 1) + .006 * Math.sin(i * 2.1)));
+  g.lineTo(W, y0); g.closePath(); g.fill();
+  const red = fall ? [236, 52, 40] : se.a, red2 = fall ? [250, 120, 50] : se.b, pine = [104, 186, 88], pine2 = [160, 212, 110];
+  const trees = [[.08, .2, .13, red, red2], [.26, .16, .12, pine, pine2], [.45, .24, .15, red, red2], [.63, .15, .11, pine, pine2], [.8, .23, .15, red2, red], [.96, .17, .13, pine, pine2]];
+  for (const [x, h, r, c1, c2] of trees) {
+    tree(t, W * x, y0 - u * h, u * r, c1, c2, a, x * 9);
+    g.fillStyle = '#0b0e17'; g.fillRect(W * x - u * .006, y0 - u * h + u * r * .3, u * .012, u * h);
+  }
+  const wat = g.createLinearGradient(0, y0, 0, H); wat.addColorStop(0, '#0a1020'); wat.addColorStop(1, '#04060d');
+  g.fillStyle = wat; g.fillRect(0, y0, W, H - y0);
+  g.globalCompositeOperation = 'lighter';
+  g.save(); g.translate(W * .52, y0 + (H - y0) * .5); g.scale(1, .35); glow(0, 0, u * .42, '170,180,70', .16 * a); g.restore();   // the lit shallows
+  for (const [x, , r, c1] of trees) for (let k = 0; k < 10; k++) {
+    const yy = y0 + (k + .6) * (H - y0) / 12, wob = Math.sin(t * .7 + k * 1.3 + x * 5) * u * .012;
+    g.fillStyle = `rgba(${c1},${.2 * a * (1 - k / 11)})`;
+    g.beginPath(); g.ellipse(W * x + wob, yy, u * r * (.8 - k * .04), u * .006, 0, 0, 6.28); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  for (const [x, w, h] of [[.16, .05, .05], [.21, .03, .03], [.34, .06, .04], [.4, .028, .06], [.55, .07, .045], [.6, .03, .025], [.72, .05, .055], [.78, .035, .03], [.9, .06, .04]]) {
+    const top = g.createLinearGradient(0, y0 - u * h, 0, y0);                 // pale stones, lit from below
+    top.addColorStop(0, `rgba(96,94,88,${.5 + .4 * a})`); top.addColorStop(1, `rgba(190,186,170,${.3 + .6 * a})`);
+    g.fillStyle = '#0a0c10'; g.beginPath(); g.ellipse(W * x, y0 + u * .003, u * w, u * h, 0, Math.PI, 0); g.fill();
+    g.fillStyle = top; g.beginPath(); g.ellipse(W * x, y0 + u * .003, u * w, u * h, 0, Math.PI, 0); g.fill();
+    g.fillStyle = `rgba(150,146,132,${.16 * a})`; g.beginPath(); g.ellipse(W * x, y0 + u * .003, u * w, u * h * .6, 0, 0, Math.PI); g.fill();
+  }
+  return y0;
+}
+
+/* 車寄前: the land art. A river of light, gold clouds, cranes and a dragon move over the gravel */
 function scenePlaza(t, se, gl, br) {
-  const u = Math.min(W, H * 1.4), y0 = H * .4, a = gl * br;
+  const u = Math.min(W, H * 1.4), y0 = H * .34, a = gl * br;
   sky(t, se, y0, .12);
-  // the palace: wide roof, white wall, carriage porch
-  g.fillStyle = '#0d0b0a'; g.beginPath(); g.moveTo(-W * .02, y0 - u * .085); g.lineTo(W * .1, y0 - u * .2); g.lineTo(W * .9, y0 - u * .2); g.lineTo(W * 1.02, y0 - u * .085); g.closePath(); g.fill();
-  const wl = g.createLinearGradient(0, y0 - u * .085, 0, y0);
-  wl.addColorStop(0, `rgba(60,56,50,${.5 + .3 * gl})`); wl.addColorStop(1, `rgba(150,138,112,${.3 + .4 * a})`);
-  g.fillStyle = '#0c0b0a'; g.fillRect(0, y0 - u * .085, W, u * .085); g.fillStyle = wl; g.fillRect(0, y0 - u * .085, W, u * .085);
+  g.fillStyle = '#0d0b0a'; g.beginPath(); g.moveTo(-W * .02, y0 - u * .085); g.lineTo(W * .1, y0 - u * .19); g.lineTo(W * .9, y0 - u * .19); g.lineTo(W * 1.02, y0 - u * .085); g.closePath(); g.fill();
+  g.fillStyle = '#131019'; g.fillRect(0, y0 - u * .085, W, u * .085);
   g.fillStyle = '#0d0b0a'; for (let i = 0; i < 12; i++) g.fillRect(W * (i + .5) / 12 - 2, y0 - u * .085, 4, u * .085);
   g.fillStyle = '#120e0b'; g.fillRect(W * .5 - u * .12, y0 - u * .1, u * .24, u * .1);
-  g.fillStyle = `rgba(226,180,86,${.5 * a})`; g.fillRect(W * .5 - u * .12, y0 - u * .1, u * .24, u * .008);
-  gable(W * .5, y0 - u * .1, u * .25, u, .7 * (.3 + .7 * a));
-  ground(y0, [[W * .5, u * .7, '255,200,140', .1 * a]]);
-  // projection, foreshortened onto the ground
-  const P = (x, z) => { const s = .42 + .8 * z; return [W / 2 + x * W * .46 * s, y0 + (H - y0) * (.06 + .9 * z), s * u * .05]; };
+  gable(W * .5, y0 - u * .1, u * .25, u, .55 * (.3 + .7 * a));
+  const gr = g.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, '#0a0818'); gr.addColorStop(1, '#05040c');
+  g.fillStyle = gr; g.fillRect(0, y0, W, H - y0);
+  const P = (x, z) => { const s = .4 + .85 * z; return [W / 2 + x * W * .47 * s, y0 + (H - y0) * (.04 + .93 * z), s * u * .05]; };
+  const flat = (x, z, fn) => { const [sx, sy, s] = P(x, z); g.save(); g.translate(sx, sy); g.scale(s, s * .42); fn(); g.restore(); };
   g.globalCompositeOperation = 'lighter';
-  const flat = (x, z, fn) => { const [sx, sy, s] = P(x, z); g.save(); g.translate(sx, sy); g.scale(s, s * .4); fn(); g.restore(); };
-  [['226,170,70', .11, 0], ['70,100,190', .09, 2.1], ['200,70,50', .08, 4.2]].forEach(([rgb, al, p]) =>
-    flat(.6 * Math.sin(t * .031 + p), .5 + .32 * Math.sin(t * .023 + p * 1.7), () => glow(0, 0, 7, rgb, al * a)));
-  for (const m of motifs) {
-    const kind = m.k % 5, x = .9 * Math.sin(t * .021 * m.a + m.p), z = .5 + .44 * Math.sin(t * .017 * m.b + m.q);
-    const al = (.5 + .3 * Math.sin(t * .3 + m.p)) * a;
-    if (m.k < 4) {                                     // cranes
+  flat(0, .5, () => glow(0, 0, 13, '70,40,220', .22 * a));                    // violet wash over the whole forecourt
+  for (let i = 0; i < 16; i++) {                                              // the river: earth and water flowing under the castle
+    g.strokeStyle = `hsla(${(i * 24 + t * 6) % 360},95%,62%,${.42 * a})`; g.beginPath();
+    for (let k = 0; k <= 40; k++) {
+      const z = k / 40, x = -.55 + 1.2 * z + .32 * Math.sin(z * 5 + t * .12) + (i - 8) * .018 * (1 + z * 1.6) + .03 * Math.sin(z * 14 + i + t * .3);
+      const [sx, sy, s] = P(x, z); g.lineWidth = Math.max(.6, s * .05);
+      k ? g.lineTo(sx, sy) : g.moveTo(sx, sy);
+    }
+    g.stroke();
+  }
+  for (let i = 0; i < 140; i++) {                                             // scattered sparks
+    const m = gravel[i], tw = Math.max(0, Math.sin(t * (.5 + m.a) + i * 2.3));
+    const [sx, sy, s] = P(m.x * 2 - 1, m.z); g.fillStyle = `rgba(${i % 3 ? '170,220,255' : '255,160,240'},${tw * .7 * a})`;
+    g.beginPath(); g.arc(sx, sy, s * .06, 0, 6.28); g.fill();
+  }
+  const cloudC = ['255,226,60', '90,235,120', '255,112,50'];
+  motifs.forEach((m, i) => {
+    const x = .92 * Math.sin(t * .017 * m.a + m.p), z = .5 + .46 * Math.sin(t * .013 * m.b + m.q), al = (.5 + .25 * Math.sin(t * .3 + m.p)) * a;
+    if (i < 9) {                                                              // gold clouds
       flat(x, z, () => {
-        const fl = Math.sin(t * 1.1 + m.p) * .5, d = Math.cos(t * .021 * m.a + m.p) >= 0 ? 1 : -1;
-        g.scale(d, 1); g.strokeStyle = `rgba(246,242,228,${al})`; g.fillStyle = `rgba(246,242,228,${al})`; g.lineWidth = .22; g.lineCap = 'round';
+        g.fillStyle = `rgba(${cloudC[i % 3]},${al * .5})`; g.strokeStyle = `rgba(${cloudC[i % 3]},${al})`; g.lineWidth = .12;
+        for (const [cx2, cy2, r] of [[-1.5, .2, .8], [-.6, -.3, 1], [.5, -.4, 1.1], [1.5, .1, .85], [0, .4, 1.1], [-2.3, .5, .5], [2.3, .45, .5]]) {
+          g.beginPath(); g.arc(cx2, cy2, r, 0, 6.28); g.fill(); g.beginPath(); g.arc(cx2, cy2, r * .55, .5, 5); g.stroke();
+        }
+      });
+    } else if (i < 14) {                                                      // cranes
+      flat(x, z, () => {
+        const fl = Math.sin(t * 1.1 + m.p) * .5, d = Math.cos(t * .017 * m.a + m.p) >= 0 ? 1 : -1;
+        g.scale(d, 1); g.strokeStyle = g.fillStyle = `rgba(246,244,236,${al})`; g.lineWidth = .22; g.lineCap = 'round';
         g.beginPath(); g.ellipse(0, 0, 1.1, .42, 0, 0, 6.28); g.fill();
         g.beginPath(); g.moveTo(.9, 0); g.quadraticCurveTo(1.7, -.3, 2.3, .1); g.stroke();
         for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-.3, s * (1.6 + fl), -1.5, s * (2.6 + fl * 2)); g.quadraticCurveTo(-.2, s * 1.1, .5, 0); g.fill(); }
-        g.fillStyle = `rgba(214,60,48,${al})`; g.beginPath(); g.arc(2.3, .1, .2, 0, 6.28); g.fill();
-      });
-    } else if (kind === 0 || kind === 1) {             // pine fans
-      flat(.95 * Math.sin(m.p * 3), .12 + .8 * ((m.q / 6.28)), () => {
-        g.strokeStyle = `rgba(110,170,110,${al * .8})`; g.lineWidth = .1;
-        for (let i = 0; i < 11; i++) { const an = Math.PI * (1 + i / 10); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(an) * 2.2, Math.sin(an) * 2.2 * 1.4); g.stroke(); }
-        g.fillStyle = `rgba(226,180,86,${al * .5})`; g.beginPath(); g.arc(0, 0, .25, 0, 6.28); g.fill();
-      });
-    } else if (kind === 2 || kind === 3) {             // flowers
-      flat(x, z, () => {
-        g.rotate(t * .08 * m.a + m.p); const c = kind === 2 ? se.a : [246, 232, 210];
-        g.fillStyle = `rgba(${c},${al * .8})`;
-        for (let i = 0; i < 5; i++) { g.rotate(6.283 / 5); g.beginPath(); g.ellipse(.75, 0, .7, .38, 0, 0, 6.28); g.fill(); }
-        g.fillStyle = `rgba(236,196,96,${al})`; g.beginPath(); g.arc(0, 0, .28, 0, 6.28); g.fill();
-      });
-    } else {                                           // butterflies
-      flat(.9 * Math.sin(t * .05 * m.a + m.p), .5 + .44 * Math.sin(t * .041 * m.b + m.q), () => {
-        const fl = .35 + .65 * Math.abs(Math.sin(t * 2.2 + m.p)); g.fillStyle = `rgba(240,200,110,${al})`;
-        for (const s of [-1, 1]) { g.beginPath(); g.ellipse(0, s * .55 * fl, .55, .55 * fl, 0, 0, 6.28); g.fill(); }
+        g.fillStyle = `rgba(230,60,48,${al})`; g.beginPath(); g.arc(2.3, .1, .2, 0, 6.28); g.fill();
       });
     }
+  });
+  const dr = s => [.8 * Math.sin((t - s) * .09) + .12 * Math.sin((t - s) * .7), .5 + .4 * Math.sin((t - s) * .061 + 1)];
+  g.globalCompositeOperation = 'source-over';
+  for (let k = 44; k >= 0; k--) {                                             // the dragon, unhurried
+    const [x, z] = dr(k * .5), w = k === 0 ? 1.05 : .85 * (1 - k / 52);
+    flat(x, z, () => {
+      g.fillStyle = `hsla(${128 - k * 1.1},80%,${40 - k * .35}%,${.92 * a})`; g.beginPath(); g.arc(0, 0, w, 0, 6.28); g.fill();
+      g.strokeStyle = `rgba(255,226,110,${.85 * a})`; g.lineWidth = .09; g.beginPath(); g.arc(0, 0, w * .95, 0, 6.28); g.stroke();
+      if (k === 0) { g.strokeStyle = `rgba(255,236,120,${a})`; g.lineWidth = .16; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(.8, s * .5); g.quadraticCurveTo(2.6, s * 1.4, 3.4, s * .6); g.stroke(); } }
+    });
   }
-  for (let k = 0; k < 4; k++) {                         // rings where someone has stepped
-    const age = ((t / 9 + k * .25) % 1), cyc = Math.floor(t / 9 + k * .25);
-    flat(.8 * Math.sin(cyc * 2.4 + k), .3 + .5 * Math.abs(Math.sin(cyc * 1.7 + k * 2)), () => {
-      g.strokeStyle = `rgba(250,226,180,${(1 - age) * .5 * a})`; g.lineWidth = .12;
-      g.beginPath(); g.arc(0, 0, .5 + age * 5, 0, 6.28); g.stroke();
+  g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 5; k++) {                                               // a circle of light opens where a visitor stands apart
+    const age = ((t / 9 + k * .2) % 1), cyc = Math.floor(t / 9 + k * .2);
+    flat(.8 * Math.sin(cyc * 2.4 + k), .3 + .55 * Math.abs(Math.sin(cyc * 1.7 + k * 2)), () => {
+      g.strokeStyle = `rgba(255,250,230,${(1 - age) * .7 * a})`; g.lineWidth = .14;
+      g.beginPath(); g.arc(0, 0, .6 + age * 4, 0, 6.28); g.stroke(); g.beginPath(); g.arc(0, 0, .3 + age * 2.4, 0, 6.28); g.stroke();
     });
   }
   g.globalCompositeOperation = 'source-over';
   return y0;
 }
-
-/* 二の丸庭園: lit trees and rocks around the pond */
-function sceneGarden(t, se, gl, br) {
-  const u = Math.min(W, H * 1.4), y0 = H * .56, a = gl * br;
-  sky(t, se, y0, .14);
-  g.fillStyle = '#080b12'; g.beginPath(); g.moveTo(0, y0);
-  for (let i = 0; i <= 90; i++) g.lineTo(W * i / 90, y0 - u * (.075 + .022 * Math.sin(i * .37) + .012 * Math.sin(i * .93 + 1) + .006 * Math.sin(i * 2.1)));
-  g.lineTo(W, y0); g.closePath(); g.fill();
-  const trees = [[.18, .24, .17, se.a, se.b], [.5, .2, .13, [100, 160, 110], [170, 200, 130]], [.8, .27, .19, se.b, se.a]];
-  for (const [x, h, r, c1, c2] of trees) {
-    tree(t, W * x, y0 - u * h, u * r, c1, c2, a, x * 9);
-    g.fillStyle = '#0b0e17'; g.fillRect(W * x - u * .007, y0 - u * h + u * r * .3, u * .014, u * h);
-  }
-  const wat = g.createLinearGradient(0, y0, 0, H); wat.addColorStop(0, '#0a1020'); wat.addColorStop(1, '#04060d');
-  g.fillStyle = wat; g.fillRect(0, y0, W, H - y0);
-  g.globalCompositeOperation = 'lighter';
-  for (const [x, , r, c1] of trees) for (let k = 0; k < 10; k++) {
-    const yy = y0 + (k + .6) * (H - y0) / 12, wob = Math.sin(t * .7 + k * 1.3 + x * 5) * u * .012;
-    g.fillStyle = `rgba(${c1},${.07 * a * (1 - k / 11)})`;
-    g.beginPath(); g.ellipse(W * x + wob, yy, u * r * (.8 - k * .04), u * .006, 0, 0, 6.28); g.fill();
-  }
-  const n = Math.max(2, Math.round(S.lamps / 2)), lh = u * .02;
-  for (let i = 0; i < n; i++) {                         // low garden lights along the shore
-    const x = W * (.08 + .84 * i / (n - 1)), f = (.78 + .22 * flick(t, i * 2.4)) * a;
-    glow(x, y0 - lh * .5, lh * 6, '255,176,90', .3 * f);
-    for (let k = 0; k < 8; k++) {
-      const yy = y0 + lh * .4 + k * lh * .8, wob = Math.sin(t * 1.1 + k * .9 + i) * lh * (.1 + k * .06);
-      g.fillStyle = `rgba(255,176,90,${.2 * f * (1 - k / 8.5)})`;
-      g.beginPath(); g.ellipse(x + wob, yy, lh * (.4 + k * .03), lh * .14, 0, 0, 6.28); g.fill();
-    }
-  }
-  g.globalCompositeOperation = 'source-over';
-  g.fillStyle = '#06080e';                              // rocks at the waterline
-  for (const [x, w, h] of [[.3, .07, .03], [.36, .035, .018], [.62, .09, .036], [.68, .04, .02], [.93, .06, .03]]) {
-    g.beginPath(); g.ellipse(W * x, y0 + u * .004, u * w, u * h, 0, Math.PI, 0); g.fill();
-    g.beginPath(); g.ellipse(W * x, y0 + u * .004, u * w, u * h * .35, 0, 0, Math.PI); g.fill();
-  }
-  return y0;
-}
-const SCENES = {gate: sceneGate, plaza: scenePlaza, garden: sceneGarden};
+const SCENES = {gate: sceneGate, path: scenePath, garden: sceneGarden, plaza: scenePlaza};
 function draw(ms) {
   const t = window.__T !== undefined ? window.__T : ms / 1000, se = SEASON[S.season], gl = S.glow / 100, br = breathAt(t);
   const now = placeAt(t);

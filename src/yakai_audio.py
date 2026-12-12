@@ -1,4 +1,4 @@
-"""Seamless 198 s night-castle sound loop for the Yakai video (numpy only).
+"""Seamless 264 s night-castle sound loop for the Yakai video (numpy only).
 
 Water, pine wind, bell crickets, a few koto-like notes, one distant bell and a
 low open-fifth drone, plus footsteps on gravel while the picture is dark
@@ -10,7 +10,7 @@ import wave
 
 import numpy as np
 
-SR, L, XF = 44100, 198.0, 4.0
+SR, L, XF = 44100, 264.0, 4.0
 N = int((L + XF) * SR)
 T = np.arange(N) / SR
 rng = np.random.default_rng(1603)          # the castle was built in 1603
@@ -77,11 +77,11 @@ while t < L - 9:
 tt = np.arange(int(13 * SR)) / SR
 bell = sum(a * np.sin(2 * np.pi * 92 * m * tt) * np.exp(-tt / d)
            for m, a, d in ((1, .5, 3.6), (2.0, .3, 2.6), (2.76, .2, 1.6), (3.5, .1, 1.0), (5.4, .05, 0.5)))
-put(wet, 61.0, bell * np.minimum(tt / 0.03, 1) * 0.05, 0.4)
+put(wet, 100.0, bell * np.minimum(tt / 0.03, 1) * 0.05, 0.4)
 
 # footsteps on gravel while walking from one place to the next
 foot = 1
-for start in (60.0, 126.0, 192.0):
+for start in (60.0, 126.0, 192.0, 258.0):
     t = start
     while t < start + 9.5:
         tt = np.arange(int(0.32 * SR)) / SR

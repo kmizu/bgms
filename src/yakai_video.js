@@ -1,9 +1,9 @@
 // Render the Yakai scene to a seamless loop: node src/yakai_video.js <frames_dir>
-// The tour visits three places for 66 s each and goes fully dark between them, so the loop
+// The tour visits four places for 66 s each and goes fully dark between them, so the loop
 // simply starts and ends inside one of those dark moments: no blending is needed.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const [L, T0, FPS] = [198, 196.5, 30];
+const [L, T0, FPS] = [264, 262.5, 30];
 (async () => {
   const out = process.argv[2];
   const b = await chromium.launch();
