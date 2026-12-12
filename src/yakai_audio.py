@@ -77,7 +77,14 @@ while t < L - 9:
 tt = np.arange(int(13 * SR)) / SR
 bell = sum(a * np.sin(2 * np.pi * 92 * m * tt) * np.exp(-tt / d)
            for m, a, d in ((1, .5, 3.6), (2.0, .3, 2.6), (2.76, .2, 1.6), (3.5, .1, 1.0), (5.4, .05, 0.5)))
-put(wet, 100.0, bell * np.minimum(tt / 0.03, 1) * 0.05, 0.4)
+# the one tone: a soft bowl on D every 22 s, together with the ring of light in the picture
+tr = np.arange(int(14 * SR)) / SR
+bowl = sum(a * np.sin(2 * np.pi * f * tr) * np.exp(-tr / (d / 6.3)) for f, a, d in
+           ((293.66, .16, 13), (294.5, .10, 12), (587.6, .035, 7), (796, .016, 4))) * np.minimum(tr / 0.12, 1)
+for k in range(13):
+    if 9.5 + 22 * k < L + XF - 14:
+        put(wet, 9.5 + 22 * k, bowl * 0.11)
+put(wet, 108.5, bell * np.minimum(tt / 0.03, 1) * 0.05, 0.4)
 
 # footsteps on gravel while walking from one place to the next
 foot = 1
