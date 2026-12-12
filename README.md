@@ -68,12 +68,16 @@ python3 src/calm.py 2 4    # 番号で絞り込み
 
 ## 夜会の庭（音と光のアプリ／ループ動画）
 
-夜の城の庭を再現する試み。行灯の灯りが堀に映り、水音・松風・鈴虫・琴・遠い鐘が鳴り続ける。
+2021年秋の「ワントゥーテン 二条城夜会」について公開情報で確認できた要素（唐門のライトアップと提灯、
+二の丸御殿車寄前の地面への投影、二の丸庭園のライトアップ）をもとに、夜の城を歩く体験を組んだもの。
+絵と音は記録の写しではなく、すべて描き起こし・合成。
 
-- `app/yakai.html` … アプリ本体（Artifact用のHTML断片。音はWeb Audioでその場で生成、季節・音量・灯り・呼吸同期・タイマーを調整可）
-- `video/yakai_loop.mp4` … 継ぎ目のない132秒ループ動画（1280×720、音つき、灯りは11秒周期で明滅）
+- `app/yakai.html` … アプリ本体（Artifact用のHTML断片）。唐門／車寄前／二の丸庭園を約1分ずつ巡る。
+  音はWeb Audioでその場で生成（水、松風、鈴虫、琴、鐘、砂利の足音、持続音）。場所・季節・音量・提灯・呼吸同期・タイマーを調整可
+- `video/yakai_loop.mp4` … 継ぎ目のない198秒ループ動画（1280×720、音つき）。場所のあいだの暗がりにループ点を置いてある
 
 ```bash
 python3 src/yakai_audio.py out.wav      # ループ音声
 node src/yakai_video.js frames_dir      # フレーム書き出し（Playwright）
+ffmpeg -framerate 30 -i frames_dir/%05d.jpg -i out.wav -c:v libx264 -crf 23 -pix_fmt yuv420p -c:a aac -t 198 video/yakai_loop.mp4
 ```

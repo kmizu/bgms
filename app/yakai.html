@@ -1,5 +1,5 @@
 <title>夜会の庭</title>
-<meta name="claude:search" content="夜の城の庭を音と光で再現する、静かに過ごすためのアプリ。行灯の灯りが堀の水面に映り、水音、松風、虫の声、琴、遠い鐘が自動で鳴り続ける。季節、灯りの数、各音の大きさ、呼吸に合わせた明滅、タイマーを調整できる。環境音アプリ、アンビエント、瞑想、リラックス用。">
+<meta name="claude:search" content="秋の夜の城を音と光で歩く、静かに過ごすためのアプリ。灯りのともる唐門と提灯、御殿前の玉砂利に映る鶴や花の光、池に映る紅葉の三つの場所を巡る。水音、松風、虫の声、琴、遠い鐘、砂利の足音が自動で鳴り続ける。場所、季節、提灯の数、各音の大きさ、呼吸に合わせた明滅、タイマーを調整できる。環境音アプリ、アンビエント、瞑想、リラックス用。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
 <style>
@@ -66,11 +66,11 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:1.6rem}
 @media (prefers-reduced-motion:reduce){#gate,#bar,#sheet{transition:none}}
 </style>
 
-<canvas id="scene" aria-label="夜の城の庭。行灯の灯りが水面に映っている"></canvas>
+<canvas id="scene" aria-label="夜の城。灯りのともる門、玉砂利に映る光、池に映る紅葉"></canvas>
 
 <div id="gate">
   <h1>夜会の庭</h1>
-  <p>城の堀ばたに行灯が並ぶ夜。水の音、松を渡る風、遠くの鐘。何もしなくていい時間のための場所です。イヤホンか、小さめの音のスピーカーでどうぞ。</p>
+  <p>秋の夜の城を歩きます。灯りのともる唐門、御殿の前の玉砂利に映る鶴や花、池に映る紅葉。水の音、松を渡る風、遠くの鐘。何もしなくていい時間のための場所です。イヤホンか、小さめの音のスピーカーでどうぞ。</p>
   <button id="enter" type="button">門をくぐる</button>
 </div>
 
@@ -83,6 +83,17 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:1.6rem}
 <div id="sheet" aria-label="しつらえ">
   <div class="inner">
     <div class="head"><h2>しつらえ</h2><button id="closeSheet" type="button">閉じる</button></div>
+
+    <div class="group">
+      <h3>場所</h3>
+      <div class="chips" id="place">
+        <button type="button" data-v="tour">巡る</button>
+        <button type="button" data-v="gate">唐門</button>
+        <button type="button" data-v="plaza">車寄前</button>
+        <button type="button" data-v="garden">二の丸庭園</button>
+      </div>
+      <p class="note">「巡る」は、唐門、御殿の車寄前、二の丸庭園を約1分ずつ歩いて回ります。場所のあいだは暗がりを歩きます。</p>
+    </div>
 
     <div class="group">
       <h3>季節</h3>
@@ -101,13 +112,14 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:1.6rem}
       <div class="row"><label for="s-insect">虫<small>鈴虫</small></label><input id="s-insect" type="range" min="0" max="100"></div>
       <div class="row"><label for="s-koto">琴<small>ときどき一音</small></label><input id="s-koto" type="range" min="0" max="100"></div>
       <div class="row"><label for="s-bell">鐘<small>遠くの寺</small></label><input id="s-bell" type="range" min="0" max="100"></div>
+      <div class="row"><label for="s-steps">砂利<small>歩く足音</small></label><input id="s-steps" type="range" min="0" max="100"></div>
       <div class="row"><label for="s-drone">余韻<small>低い持続音</small></label><input id="s-drone" type="range" min="0" max="100"></div>
       <div class="row"><label for="s-master">全体<small>音量</small></label><input id="s-master" type="range" min="0" max="100"></div>
     </div>
 
     <div class="group">
       <h3>光</h3>
-      <div class="row"><label for="s-lamps">行灯<small>数</small></label><input id="s-lamps" type="range" min="3" max="15"></div>
+      <div class="row"><label for="s-lamps">提灯<small>数</small></label><input id="s-lamps" type="range" min="3" max="15"></div>
       <div class="row"><label for="s-glow">明るさ<small>灯りの強さ</small></label><input id="s-glow" type="range" min="20" max="100"></div>
       <div class="chips" id="breath">
         <button type="button" data-v="off">ゆらぎのみ</button>
@@ -133,7 +145,7 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:1.6rem}
 'use strict';
 const $ = id => document.getElementById(id);
 const DEF = {season:'autumn', water:55, wind:35, insect:30, koto:35, bell:40, drone:25, master:70,
-             lamps:9, glow:75, breath:'off', timer:'0'};
+             lamps:9, glow:75, breath:'off', timer:'0', place:'tour', steps:35};
 let S = {...DEF};
 try { Object.assign(S, JSON.parse(localStorage.getItem('yakai') || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem('yakai', JSON.stringify(S)); } catch (e) {} };
@@ -142,13 +154,15 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ------------------------------------------------------------------ light */
 const cv = $('scene'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
-const rnd = (() => { let s = 20240917; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+const rnd = (() => { let s = 20211105; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; })();
 const stars = Array.from({length: 90}, () => ({x: rnd(), y: rnd() * .5, r: .4 + rnd() * 1.1, p: rnd() * 6.28}));
-const leaves = Array.from({length: 170}, () => {
+const leaves = Array.from({length: 150}, () => {
   const a = rnd() * 6.28, d = Math.sqrt(rnd());
   return {x: Math.cos(a) * d, y: Math.sin(a) * d * .62, r: .5 + rnd(), p: rnd() * 6.28, k: rnd()};
 });
 const drift = Array.from({length: 26}, () => ({x: rnd(), y: rnd(), v: .25 + rnd() * .5, p: rnd() * 6.28, s: .6 + rnd() * .8}));
+const gravel = Array.from({length: 420}, () => ({x: rnd(), z: rnd(), a: .3 + rnd() * .7}));
+const motifs = Array.from({length: 26}, (_, i) => ({a: .6 + rnd() * .8, b: .6 + rnd() * .8, p: rnd() * 6.28, q: rnd() * 6.28, k: i}));
 const SEASON = {
   spring: {a: [255, 190, 205], b: [255, 228, 232], fall: [255, 214, 222], sky: [26, 24, 52]},
   summer: {a: [96, 168, 110], b: [170, 214, 150], fall: [214, 255, 150], sky: [14, 30, 50]},
@@ -163,93 +177,237 @@ function resize() {
 addEventListener('resize', resize); resize();
 const flick = (t, p) => .5 + .5 * (Math.sin(t * 1.7 + p) * .5 + Math.sin(t * 4.3 + p * 2.1) * .3 + Math.sin(t * 9.1 + p * 3.7) * .2);
 const breathAt = t => S.breath === 'on' ? .55 + .45 * (.5 - .5 * Math.cos(2 * Math.PI * t / 11)) : 1;
-
+const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const PLACES = ['gate', 'plaza', 'garden'], STAY = 66;
+// touring: each place fades up out of the dark, holds, and fades away while you walk on
+function placeAt(t) {
+  if (S.place !== 'tour') return {p: S.place, f: 1, walk: false};
+  const tau = ((t % STAY) + STAY) % STAY, k = Math.floor(t / STAY) % 3;
+  return {p: PLACES[(k + 3) % 3], f: sm(0, 5, tau) * (1 - sm(58, 63, tau)), walk: tau > 58.5 || tau < 2};
+}
 function glow(x, y, r, rgb, a) {
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
   gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.35, `rgba(${rgb},${a * .35})`); gr.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
 }
-function roof(cx, y, w, h) {             // tiled roof with upturned eaves
-  g.beginPath(); g.moveTo(cx - w * .62, y);
-  g.quadraticCurveTo(cx - w * .34, y - h * .2, cx - w * .2, y - h);
-  g.lineTo(cx + w * .2, y - h); g.quadraticCurveTo(cx + w * .34, y - h * .2, cx + w * .62, y);
-  g.closePath(); g.fill();
-}
-function draw(ms) {
-  const t = window.__T !== undefined ? window.__T : ms / 1000, se = SEASON[S.season], gl = S.glow / 100, br = breathAt(t);
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const y0 = H * .62, u = Math.min(W, H * 1.4);
-  // sky
-  let sky = g.createLinearGradient(0, 0, 0, y0);
-  sky.addColorStop(0, '#070b18'); sky.addColorStop(1, `rgb(${se.sky})`);
-  g.fillStyle = sky; g.fillRect(0, 0, W, y0);
-  for (const s of stars) {
-    g.globalAlpha = .25 + .45 * (.5 + .5 * Math.sin(t * .6 + s.p));
-    g.fillStyle = '#f3e6cf'; g.beginPath(); g.arc(s.x * W, s.y * H, s.r, 0, 6.28); g.fill();
+function sky(t, se, y0, moonX) {
+  const s = g.createLinearGradient(0, 0, 0, y0);
+  s.addColorStop(0, '#070b18'); s.addColorStop(1, `rgb(${se.sky})`);
+  g.fillStyle = s; g.fillRect(0, 0, W, y0);
+  for (const st of stars) {
+    g.globalAlpha = .25 + .45 * (.5 + .5 * Math.sin(t * .6 + st.p));
+    g.fillStyle = '#f3e6cf'; g.beginPath(); g.arc(st.x * W, st.y * H * (y0 / (H * .62)), st.r, 0, 6.28); g.fill();
   }
   g.globalAlpha = 1;
-  g.globalCompositeOperation = 'lighter';
-  glow(W * .16, H * .16, u * .26, '225,225,255', .16);
+  const u = Math.min(W, H * 1.4);
+  g.globalCompositeOperation = 'lighter'; glow(W * moonX, H * .13, u * .24, '225,225,255', .15);
   g.globalCompositeOperation = 'source-over';
-  g.fillStyle = '#eceadf'; g.beginPath(); g.arc(W * .16, H * .16, u * .028, 0, 6.28); g.fill();
-
-  // lit tree behind the wall
-  const tx = W * .3, ty = y0 - u * .25, tr = u * .2;
+  g.fillStyle = '#eceadf'; g.beginPath(); g.arc(W * moonX, H * .13, u * .024, 0, 6.28); g.fill();
+}
+function tree(t, x, y, r, c1, c2, a, ph) {
+  const u = Math.min(W, H * 1.4);
   g.globalCompositeOperation = 'lighter';
-  glow(tx, ty + tr * .2, tr * 1.7, se.a.join(','), .2 * gl * br);
+  glow(x, y + r * .2, r * 1.7, c1.join(','), .2 * a);
   for (const l of leaves) {
-    const c = l.k < .5 ? se.a : se.b, a = (.1 + .16 * (.5 + .5 * Math.sin(t * .5 + l.p))) * gl * br;
-    g.fillStyle = `rgba(${c},${a})`;
-    g.beginPath(); g.arc(tx + l.x * tr + Math.sin(t * .3 + l.p) * 2, ty + l.y * tr, l.r * u * .013, 0, 6.28); g.fill();
+    const c = l.k < .5 ? c1 : c2, al = (.1 + .16 * (.5 + .5 * Math.sin(t * .5 + l.p + ph))) * a;
+    g.fillStyle = `rgba(${c},${al})`;
+    g.beginPath(); g.arc(x + l.x * r + Math.sin(t * .3 + l.p) * 2, y + l.y * r, l.r * u * .012 * (r / (u * .2)), 0, 6.28); g.fill();
   }
   g.globalCompositeOperation = 'source-over';
-  g.fillStyle = '#0b0e17'; g.fillRect(tx - u * .008, ty + tr * .3, u * .016, y0 - ty);
+}
+// karahafu: the undulating gable of the Karamon and of the palace carriage porch
+function gable(cx, yb, gw, u, gold) {
+  const top = (dy, k) => {
+    g.moveTo(cx - gw * .74 * k, yb + dy);
+    g.bezierCurveTo(cx - gw * .46, yb + dy - u * .004, cx - gw * .3, yb + dy - u * .088, cx, yb + dy - u * .098);
+    g.bezierCurveTo(cx + gw * .3, yb + dy - u * .088, cx + gw * .46, yb + dy - u * .004, cx + gw * .74 * k, yb + dy);
+  };
+  g.fillStyle = '#17100b'; g.beginPath(); top(-u * .016, 1.06); g.lineTo(cx + gw * .74, yb + u * .02); g.lineTo(cx - gw * .74, yb + u * .02); g.closePath(); g.fill();
+  g.fillStyle = '#0f0b08'; g.beginPath(); top(u * .012, .9); g.closePath(); g.fill();
+  g.strokeStyle = `rgba(222,176,82,${gold})`; g.lineWidth = Math.max(1.5, u * .006); g.beginPath(); top(0, 1); g.stroke();
+  g.fillStyle = `rgba(232,190,96,${gold})`; g.beginPath(); g.arc(cx, yb - u * .094, u * .009, 0, 6.28); g.fill();
+}
+function ground(y0, pools) {
+  const gr = g.createLinearGradient(0, y0, 0, H);
+  gr.addColorStop(0, '#15130f'); gr.addColorStop(1, '#050506');
+  g.fillStyle = gr; g.fillRect(0, y0, W, H - y0);
+  g.globalCompositeOperation = 'lighter';
+  for (const [x, r, rgb, a] of pools) {
+    g.save(); g.translate(x, y0); g.scale(1, .32); glow(0, 0, r, rgb, a); g.restore();
+  }
+  for (const s of gravel) {                         // pebbles catch a little of the light
+    const y = y0 + (H - y0) * s.z * s.z, lit = pools.reduce((m, [x, r, , a]) => Math.max(m, a * Math.max(0, 1 - Math.hypot(s.x * W - x, (y - y0) * 3) / r)), 0);
+    g.fillStyle = `rgba(255,214,160,${lit * s.a * .5})`;
+    g.fillRect(s.x * W, y, 1 + s.z * 1.6, 1 + s.z);
+  }
+  g.globalCompositeOperation = 'source-over';
+}
+function chochin(x, y, r, f) {                      // round paper lantern
+  g.globalCompositeOperation = 'lighter'; glow(x, y, r * 4.2, '255,170,80', .3 * f);
+  g.globalCompositeOperation = 'source-over';
+  const p = g.createRadialGradient(x, y + r * .15, r * .1, x, y, r * 1.05);
+  p.addColorStop(0, `rgba(255,226,170,${.6 + .4 * f})`); p.addColorStop(1, `rgba(244,140,56,${.5 + .4 * f})`);
+  g.fillStyle = p; g.beginPath(); g.ellipse(x, y, r * .84, r, 0, 0, 6.28); g.fill();
+  g.strokeStyle = 'rgba(90,40,10,.28)'; g.lineWidth = 1;
+  for (let k = -3; k <= 3; k++) { const yy = y + k * r * .25, hw = r * .84 * Math.sqrt(Math.max(0, 1 - (k * .25) ** 2)); g.beginPath(); g.moveTo(x - hw, yy); g.lineTo(x + hw, yy); g.stroke(); }
+  g.fillStyle = '#0b0a09'; g.fillRect(x - r * .42, y - r * 1.08, r * .84, r * .16); g.fillRect(x - r * .42, y + r * .92, r * .84, r * .16);
+}
 
-  // turret and wall
-  const cx = W * .72, bw = u * .2, wallTop = y0 - u * .075;
-  g.fillStyle = '#0b0e17';
-  g.fillRect(cx - bw * .42, wallTop - u * .13, bw * .84, u * .13);
-  roof(cx, wallTop - u * .125, bw, u * .05);
-  g.fillRect(cx - bw * .3, wallTop - u * .225, bw * .6, u * .06);
-  roof(cx, wallTop - u * .222, bw * .76, u * .058);
-  g.fillStyle = '#0e1220'; g.fillRect(0, wallTop, W, y0 - wallTop);
-  g.fillStyle = '#0b0e17'; g.fillRect(0, wallTop - u * .012, W, u * .014);
-  // window light in the turret
-  g.fillStyle = `rgba(255,190,110,${.35 * gl})`; g.fillRect(cx - bw * .05, wallTop - u * .09, bw * .1, u * .03);
+/* 唐門: the lit gate and the lantern installation beside it */
+function sceneGate(t, se, gl, br) {
+  const u = Math.min(W, H * 1.4), y0 = H * .72, cx = W * .4, gw = u * .3, ph = u * .2, yb = y0 - ph - u * .036;
+  sky(t, se, y0, .86);
+  tree(t, W * .9, y0 - u * .3, u * .15, se.a, se.b, .55 * gl * br, 1);
+  // plaster wall with tiled cap
+  const wy = y0 - u * .115, wl = g.createLinearGradient(0, wy, 0, y0);
+  wl.addColorStop(0, `rgba(88,82,70,${.5 + .3 * gl})`); wl.addColorStop(1, `rgba(176,160,128,${.35 + .45 * gl * br})`);
+  g.fillStyle = '#0c0b0a'; g.fillRect(0, wy, W, y0 - wy); g.fillStyle = wl; g.fillRect(0, wy, W, y0 - wy);
+  g.fillStyle = '#0d0c0c'; g.fillRect(0, wy - u * .02, W, u * .024);
+  // gate body
+  g.fillStyle = '#100c09'; g.beginPath(); g.moveTo(cx - gw * .86, yb - u * .012); g.lineTo(cx - gw * .5, yb - u * .135); g.lineTo(cx + gw * .5, yb - u * .135); g.lineTo(cx + gw * .86, yb - u * .012); g.closePath(); g.fill();
+  g.fillStyle = '#14100c'; g.fillRect(cx - gw * .5, y0 - ph - u * .04, gw, ph + u * .04);
+  g.globalCompositeOperation = 'lighter'; glow(cx, y0, u * .34, '255,186,104', .3 * gl * br); g.globalCompositeOperation = 'source-over';
+  const lit = .35 + .6 * gl * br;
+  g.fillStyle = `rgba(74,46,26,${lit})`; g.fillRect(cx - gw * .42, y0 - ph, gw * .84, ph);
+  g.fillStyle = '#0c0907'; g.fillRect(cx - 1, y0 - ph, 2, ph);
+  g.fillStyle = `rgba(226,180,86,${.75 * lit})`;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) { g.beginPath(); g.arc(cx - gw * .36 + c * gw * .103, y0 - ph * (.2 + r * .22), u * .0032, 0, 6.28); g.fill(); }
+  for (const sx of [-1, 1]) {
+    g.fillStyle = `rgba(58,34,20,${lit})`; g.fillRect(cx + sx * gw * .46 - gw * .04, y0 - ph, gw * .08, ph);
+    g.fillStyle = `rgba(226,180,86,${.85 * lit})`; g.fillRect(cx + sx * gw * .46 - gw * .045, y0 - ph, gw * .09, u * .01); g.fillRect(cx + sx * gw * .46 - gw * .045, y0 - u * .014, gw * .09, u * .014);
+  }
+  // the polychrome carvings under the gable
+  const cols = ['214,170,70', '60,140,112', '196,62,50', '236,230,214', '64,96,160'];
+  for (let i = 0; i < 16; i++) {
+    g.fillStyle = `rgba(${cols[(i * 3) % 5]},${(.45 + .2 * Math.sin(t * .4 + i)) * lit})`;
+    g.fillRect(cx - gw * .5 + i * gw / 16 + 1, y0 - ph - u * .036, gw / 16 - 2, u * .03);
+  }
+  gable(cx, yb, gw, u, .9 * lit);
+  for (let i = 0; i < 7; i++) {
+    g.fillStyle = `rgba(${cols[i % 5]},${.6 * lit})`;
+    g.beginPath(); g.arc(cx + (i - 3) * gw * .07, yb - u * .03 - (3 - Math.abs(i - 3)) * u * .012, u * .008, 0, 6.28); g.fill();
+  }
+  // lantern installation on a stepped rack
+  const n = S.lamps, r = u * .032, colsN = Math.ceil(n / 3), x0 = cx + gw * .98;
+  const pools = [[cx, u * .5, '255,190,110', .26 * gl * br]];
+  for (let i = 0; i < n; i++) {
+    const c = Math.floor(i / 3), row = i % 3, x = x0 + c * r * 2.3 + row * r * .5, y = y0 - r * 1.5 - row * r * 2.35;
+    if (row === 0) { g.fillStyle = '#0b0a09'; g.fillRect(x - 1, y0 - r * 7.4, 2, r * 7.4); }
+    chochin(x, y, r, (.78 + .22 * flick(t, i * 2.4)) * gl * br);
+  }
+  pools.push([x0 + colsN * r * 1.2, u * .08 * colsN + u * .16, '255,170,80', .3 * gl * br]);
+  ground(y0, pools);
+  return y0;
+}
 
-  // water
-  let wat = g.createLinearGradient(0, y0, 0, H);
-  wat.addColorStop(0, '#0a1020'); wat.addColorStop(1, '#04060d');
+/* 車寄前: creatures and flowers of the screen paintings, cast on the gravel */
+function scenePlaza(t, se, gl, br) {
+  const u = Math.min(W, H * 1.4), y0 = H * .4, a = gl * br;
+  sky(t, se, y0, .12);
+  // the palace: wide roof, white wall, carriage porch
+  g.fillStyle = '#0d0b0a'; g.beginPath(); g.moveTo(-W * .02, y0 - u * .085); g.lineTo(W * .1, y0 - u * .2); g.lineTo(W * .9, y0 - u * .2); g.lineTo(W * 1.02, y0 - u * .085); g.closePath(); g.fill();
+  const wl = g.createLinearGradient(0, y0 - u * .085, 0, y0);
+  wl.addColorStop(0, `rgba(60,56,50,${.5 + .3 * gl})`); wl.addColorStop(1, `rgba(150,138,112,${.3 + .4 * a})`);
+  g.fillStyle = '#0c0b0a'; g.fillRect(0, y0 - u * .085, W, u * .085); g.fillStyle = wl; g.fillRect(0, y0 - u * .085, W, u * .085);
+  g.fillStyle = '#0d0b0a'; for (let i = 0; i < 12; i++) g.fillRect(W * (i + .5) / 12 - 2, y0 - u * .085, 4, u * .085);
+  g.fillStyle = '#120e0b'; g.fillRect(W * .5 - u * .12, y0 - u * .1, u * .24, u * .1);
+  g.fillStyle = `rgba(226,180,86,${.5 * a})`; g.fillRect(W * .5 - u * .12, y0 - u * .1, u * .24, u * .008);
+  gable(W * .5, y0 - u * .1, u * .25, u, .7 * (.3 + .7 * a));
+  ground(y0, [[W * .5, u * .7, '255,200,140', .1 * a]]);
+  // projection, foreshortened onto the ground
+  const P = (x, z) => { const s = .42 + .8 * z; return [W / 2 + x * W * .46 * s, y0 + (H - y0) * (.06 + .9 * z), s * u * .05]; };
+  g.globalCompositeOperation = 'lighter';
+  const flat = (x, z, fn) => { const [sx, sy, s] = P(x, z); g.save(); g.translate(sx, sy); g.scale(s, s * .4); fn(); g.restore(); };
+  [['226,170,70', .11, 0], ['70,100,190', .09, 2.1], ['200,70,50', .08, 4.2]].forEach(([rgb, al, p]) =>
+    flat(.6 * Math.sin(t * .031 + p), .5 + .32 * Math.sin(t * .023 + p * 1.7), () => glow(0, 0, 7, rgb, al * a)));
+  for (const m of motifs) {
+    const kind = m.k % 5, x = .9 * Math.sin(t * .021 * m.a + m.p), z = .5 + .44 * Math.sin(t * .017 * m.b + m.q);
+    const al = (.5 + .3 * Math.sin(t * .3 + m.p)) * a;
+    if (m.k < 4) {                                     // cranes
+      flat(x, z, () => {
+        const fl = Math.sin(t * 1.1 + m.p) * .5, d = Math.cos(t * .021 * m.a + m.p) >= 0 ? 1 : -1;
+        g.scale(d, 1); g.strokeStyle = `rgba(246,242,228,${al})`; g.fillStyle = `rgba(246,242,228,${al})`; g.lineWidth = .22; g.lineCap = 'round';
+        g.beginPath(); g.ellipse(0, 0, 1.1, .42, 0, 0, 6.28); g.fill();
+        g.beginPath(); g.moveTo(.9, 0); g.quadraticCurveTo(1.7, -.3, 2.3, .1); g.stroke();
+        for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-.3, s * (1.6 + fl), -1.5, s * (2.6 + fl * 2)); g.quadraticCurveTo(-.2, s * 1.1, .5, 0); g.fill(); }
+        g.fillStyle = `rgba(214,60,48,${al})`; g.beginPath(); g.arc(2.3, .1, .2, 0, 6.28); g.fill();
+      });
+    } else if (kind === 0 || kind === 1) {             // pine fans
+      flat(.95 * Math.sin(m.p * 3), .12 + .8 * ((m.q / 6.28)), () => {
+        g.strokeStyle = `rgba(110,170,110,${al * .8})`; g.lineWidth = .1;
+        for (let i = 0; i < 11; i++) { const an = Math.PI * (1 + i / 10); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(an) * 2.2, Math.sin(an) * 2.2 * 1.4); g.stroke(); }
+        g.fillStyle = `rgba(226,180,86,${al * .5})`; g.beginPath(); g.arc(0, 0, .25, 0, 6.28); g.fill();
+      });
+    } else if (kind === 2 || kind === 3) {             // flowers
+      flat(x, z, () => {
+        g.rotate(t * .08 * m.a + m.p); const c = kind === 2 ? se.a : [246, 232, 210];
+        g.fillStyle = `rgba(${c},${al * .8})`;
+        for (let i = 0; i < 5; i++) { g.rotate(6.283 / 5); g.beginPath(); g.ellipse(.75, 0, .7, .38, 0, 0, 6.28); g.fill(); }
+        g.fillStyle = `rgba(236,196,96,${al})`; g.beginPath(); g.arc(0, 0, .28, 0, 6.28); g.fill();
+      });
+    } else {                                           // butterflies
+      flat(.9 * Math.sin(t * .05 * m.a + m.p), .5 + .44 * Math.sin(t * .041 * m.b + m.q), () => {
+        const fl = .35 + .65 * Math.abs(Math.sin(t * 2.2 + m.p)); g.fillStyle = `rgba(240,200,110,${al})`;
+        for (const s of [-1, 1]) { g.beginPath(); g.ellipse(0, s * .55 * fl, .55, .55 * fl, 0, 0, 6.28); g.fill(); }
+      });
+    }
+  }
+  for (let k = 0; k < 4; k++) {                         // rings where someone has stepped
+    const age = ((t / 9 + k * .25) % 1), cyc = Math.floor(t / 9 + k * .25);
+    flat(.8 * Math.sin(cyc * 2.4 + k), .3 + .5 * Math.abs(Math.sin(cyc * 1.7 + k * 2)), () => {
+      g.strokeStyle = `rgba(250,226,180,${(1 - age) * .5 * a})`; g.lineWidth = .12;
+      g.beginPath(); g.arc(0, 0, .5 + age * 5, 0, 6.28); g.stroke();
+    });
+  }
+  g.globalCompositeOperation = 'source-over';
+  return y0;
+}
+
+/* 二の丸庭園: lit trees and rocks around the pond */
+function sceneGarden(t, se, gl, br) {
+  const u = Math.min(W, H * 1.4), y0 = H * .56, a = gl * br;
+  sky(t, se, y0, .14);
+  g.fillStyle = '#080b12'; g.beginPath(); g.moveTo(0, y0);
+  for (let i = 0; i <= 90; i++) g.lineTo(W * i / 90, y0 - u * (.075 + .022 * Math.sin(i * .37) + .012 * Math.sin(i * .93 + 1) + .006 * Math.sin(i * 2.1)));
+  g.lineTo(W, y0); g.closePath(); g.fill();
+  const trees = [[.18, .24, .17, se.a, se.b], [.5, .2, .13, [100, 160, 110], [170, 200, 130]], [.8, .27, .19, se.b, se.a]];
+  for (const [x, h, r, c1, c2] of trees) {
+    tree(t, W * x, y0 - u * h, u * r, c1, c2, a, x * 9);
+    g.fillStyle = '#0b0e17'; g.fillRect(W * x - u * .007, y0 - u * h + u * r * .3, u * .014, u * h);
+  }
+  const wat = g.createLinearGradient(0, y0, 0, H); wat.addColorStop(0, '#0a1020'); wat.addColorStop(1, '#04060d');
   g.fillStyle = wat; g.fillRect(0, y0, W, H - y0);
   g.globalCompositeOperation = 'lighter';
-  // tree reflection
-  for (let k = 0; k < 9; k++) {
-    const yy = y0 + (k + .6) * (H - y0) / 11, wob = Math.sin(t * .7 + k * 1.3) * u * .012;
-    g.fillStyle = `rgba(${se.a},${.05 * gl * br * (1 - k / 10)})`;
-    g.beginPath(); g.ellipse(tx + wob, yy, tr * (.75 - k * .04), u * .006, 0, 0, 6.28); g.fill();
+  for (const [x, , r, c1] of trees) for (let k = 0; k < 10; k++) {
+    const yy = y0 + (k + .6) * (H - y0) / 12, wob = Math.sin(t * .7 + k * 1.3 + x * 5) * u * .012;
+    g.fillStyle = `rgba(${c1},${.07 * a * (1 - k / 11)})`;
+    g.beginPath(); g.ellipse(W * x + wob, yy, u * r * (.8 - k * .04), u * .006, 0, 0, 6.28); g.fill();
   }
-  // lanterns and their reflections
-  const n = S.lamps, lh = u * .034;
-  for (let i = 0; i < n; i++) {
-    const x = W * (.06 + .88 * (n === 1 ? .5 : i / (n - 1))), f = (.78 + .22 * flick(t, i * 2.4)) * gl * br;
-    glow(x, y0 - lh * .9, lh * 5.5, '255,170,80', .34 * f);
-    for (let k = 0; k < 10; k++) {
-      const yy = y0 + lh * .3 + k * lh * .62, wob = Math.sin(t * 1.1 + k * .9 + i) * lh * (.1 + k * .05);
-      g.fillStyle = `rgba(255,176,90,${.2 * f * (1 - k / 10.5)})`;
-      g.beginPath(); g.ellipse(x + wob, yy, lh * (.34 + k * .02), lh * .12, 0, 0, 6.28); g.fill();
+  const n = Math.max(2, Math.round(S.lamps / 2)), lh = u * .02;
+  for (let i = 0; i < n; i++) {                         // low garden lights along the shore
+    const x = W * (.08 + .84 * i / (n - 1)), f = (.78 + .22 * flick(t, i * 2.4)) * a;
+    glow(x, y0 - lh * .5, lh * 6, '255,176,90', .3 * f);
+    for (let k = 0; k < 8; k++) {
+      const yy = y0 + lh * .4 + k * lh * .8, wob = Math.sin(t * 1.1 + k * .9 + i) * lh * (.1 + k * .06);
+      g.fillStyle = `rgba(255,176,90,${.2 * f * (1 - k / 8.5)})`;
+      g.beginPath(); g.ellipse(x + wob, yy, lh * (.4 + k * .03), lh * .14, 0, 0, 6.28); g.fill();
     }
   }
   g.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < n; i++) {
-    const x = W * (.06 + .88 * (n === 1 ? .5 : i / (n - 1))), f = (.78 + .22 * flick(t, i * 2.4)) * gl * br;
-    g.fillStyle = '#0b0e17'; g.fillRect(x - lh * .36, y0 - lh * 1.62, lh * .72, lh * .12);
-    g.fillRect(x - lh * .05, y0 - lh * .25, lh * .1, lh * .25);
-    const p = g.createLinearGradient(0, y0 - lh * 1.5, 0, y0 - lh * .25);
-    p.addColorStop(0, `rgba(255,214,150,${.55 + .4 * f})`); p.addColorStop(1, `rgba(255,150,60,${.5 + .4 * f})`);
-    g.fillStyle = p; g.fillRect(x - lh * .29, y0 - lh * 1.5, lh * .58, lh * 1.25);
+  g.fillStyle = '#06080e';                              // rocks at the waterline
+  for (const [x, w, h] of [[.3, .07, .03], [.36, .035, .018], [.62, .09, .036], [.68, .04, .02], [.93, .06, .03]]) {
+    g.beginPath(); g.ellipse(W * x, y0 + u * .004, u * w, u * h, 0, Math.PI, 0); g.fill();
+    g.beginPath(); g.ellipse(W * x, y0 + u * .004, u * w, u * h * .35, 0, 0, Math.PI); g.fill();
   }
-  // drifting petals / fireflies / leaves / snow
-  if (!reduced) {
+  return y0;
+}
+const SCENES = {gate: sceneGate, plaza: scenePlaza, garden: sceneGarden};
+function draw(ms) {
+  const t = window.__T !== undefined ? window.__T : ms / 1000, se = SEASON[S.season], gl = S.glow / 100, br = breathAt(t);
+  const now = placeAt(t);
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  const y0 = SCENES[now.p](t, se, gl, br), u = Math.min(W, H * 1.4);
+  if (!reduced) {                                       // petals, fireflies, leaves or snow in the air
     g.globalCompositeOperation = 'lighter';
     for (const d of drift) {
       let x, y, a, r;
@@ -266,6 +424,7 @@ function draw(ms) {
     }
     g.globalCompositeOperation = 'source-over';
   }
+  if (now.f < 1) { g.fillStyle = `rgba(5,7,14,${1 - now.f})`; g.fillRect(0, 0, W, H); }
   if (window.__T === undefined) requestAnimationFrame(draw);
 }
 window.__draw = draw;   // lets the loop-video renderer step time by hand
@@ -299,7 +458,7 @@ function startAudio() {
   const wet = ac.createGain(); wet.gain.value = .9; rev.connect(wet).connect(master);
   const nb = makeNoise(5);
   const mk = () => { const a = ac.createGain(); a.gain.value = 0; a.connect(master); return a; };
-  bus = {master, rev, water: mk(), wind: mk(), insect: mk(), koto: mk(), bell: mk(), drone: mk()};
+  bus = {master, rev, water: mk(), wind: mk(), insect: mk(), koto: mk(), bell: mk(), drone: mk(), steps: mk(), nb};
 
   // water: a broad wash plus a brighter trickle that never repeats exactly
   const w1 = ac.createBiquadFilter(); w1.type = 'bandpass'; w1.frequency.value = 1100; w1.Q.value = .5;
@@ -341,11 +500,21 @@ function applyLevels(tc = .4) {
   bus.koto.gain.setTargetAtTime(lvl('koto') * .9, t, tc);
   bus.bell.gain.setTargetAtTime(lvl('bell'), t, tc);
   bus.drone.gain.setTargetAtTime(lvl('drone'), t, tc);
+  bus.steps.gain.setTargetAtTime(lvl('steps'), t, tc);
 }
 
 // ---- events scheduled a little ahead of time
 const SCALE = [293.66, 311.13, 392.00, 440.00, 466.16, 587.33, 622.25, 783.99];  // D Eb G A Bb (miyako-bushi)
-let nextKoto = 0, nextBell = 0, nextBug = [0, 0, 0], kIdx = 3;
+let nextKoto = 0, nextBell = 0, nextBug = [0, 0, 0], kIdx = 3, nextStep = 0, foot = 1;
+function crunch(when) {                 // one footstep on gravel: heel, then toe
+  const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), a = ac.createGain(), pan = ac.createStereoPanner();
+  s.buffer = bus.nb; bp.type = 'bandpass'; bp.frequency.value = 2400 + Math.random() * 900; bp.Q.value = .7;
+  const v = .10 + Math.random() * .05;
+  a.gain.setValueAtTime(0, when); a.gain.linearRampToValueAtTime(v, when + .012); a.gain.exponentialRampToValueAtTime(v * .12, when + .09);
+  a.gain.linearRampToValueAtTime(v * .7, when + .14); a.gain.exponentialRampToValueAtTime(.0005, when + .3);
+  pan.pan.value = .18 * (foot = -foot);
+  s.connect(bp).connect(a).connect(pan).connect(bus.steps); s.start(when, Math.random() * 4, .35);
+}
 function pluck(f, when, vel) {
   const o = ac.createOscillator(), o2 = ac.createOscillator(), a = ac.createGain(), lp = ac.createBiquadFilter();
   o.type = 'triangle'; o2.type = 'sine'; o2.frequency.value = f * 2;
@@ -386,6 +555,9 @@ function schedule() {
     if (rest < 25000) bus.master.gain.setTargetAtTime(0, t, 7);
     if (rest < -15000) { ac.suspend(); endAt = 0; S.timer = '0'; chips('timer'); $('left').textContent = 'おひらき'; }
   }
+  if (S.steps > 0 && placeAt(performance.now() / 1000).walk && t > nextStep - .3) {
+    crunch(Math.max(t, nextStep)); nextStep = Math.max(t, nextStep) + .66 + Math.random() * .1;
+  }
   if (t > nextKoto - .3) {
     if (nextKoto && S.koto > 0) {
       const count = Math.random() < .55 ? 1 : (Math.random() < .7 ? 2 : 3); let w = Math.max(t, nextKoto);
@@ -410,11 +582,11 @@ function schedule() {
 function chips(group) {
   for (const b of $(group).children) b.setAttribute('aria-pressed', String(b.dataset.v === String(S[group])));
 }
-for (const k of ['water', 'wind', 'insect', 'koto', 'bell', 'drone', 'master', 'lamps', 'glow']) {
+for (const k of ['water', 'wind', 'insect', 'koto', 'bell', 'steps', 'drone', 'master', 'lamps', 'glow']) {
   const el = $('s-' + k); el.value = S[k];
   el.addEventListener('input', () => { S[k] = +el.value; applyLevels(); save(); });
 }
-for (const grp of ['season', 'breath', 'timer']) {
+for (const grp of ['place', 'season', 'breath', 'timer']) {
   chips(grp);
   $(grp).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

@@ -1,7 +1,8 @@
-"""Seamless 132 s night-garden sound loop for the Yakai video (numpy only).
+"""Seamless 198 s night-castle sound loop for the Yakai video (numpy only).
 
 Water, pine wind, bell crickets, a few koto-like notes, one distant bell and a
-low open-fifth drone.  The last XF seconds are cross-faded into the first so
+low open-fifth drone, plus footsteps on gravel while the picture is dark
+between places (the video starts 1.5 s before a place fades in).  The last XF seconds are cross-faded into the first so
 the file loops without a seam.  Usage: python3 src/yakai_audio.py out.wav
 """
 import sys
@@ -9,7 +10,7 @@ import wave
 
 import numpy as np
 
-SR, L, XF = 44100, 132.0, 4.0
+SR, L, XF = 44100, 198.0, 4.0
 N = int((L + XF) * SR)
 T = np.arange(N) / SR
 rng = np.random.default_rng(1603)          # the castle was built in 1603
@@ -78,6 +79,19 @@ bell = sum(a * np.sin(2 * np.pi * 92 * m * tt) * np.exp(-tt / d)
            for m, a, d in ((1, .5, 3.6), (2.0, .3, 2.6), (2.76, .2, 1.6), (3.5, .1, 1.0), (5.4, .05, 0.5)))
 put(wet, 61.0, bell * np.minimum(tt / 0.03, 1) * 0.05, 0.4)
 
+# footsteps on gravel while walking from one place to the next
+foot = 1
+for start in (60.0, 126.0, 192.0):
+    t = start
+    while t < start + 9.5:
+        tt = np.arange(int(0.32 * SR)) / SR
+        env = np.where(tt < 0.1, np.minimum(tt / 0.012, 1) * np.exp(-tt / 0.04), 0.7 * np.exp(-(tt - 0.13).clip(0) / 0.05) * (tt > 0.12))
+        f = np.fft.rfftfreq(len(tt), 1 / SR)
+        fc = rng.uniform(2400, 3300)
+        crunch = np.fft.irfft(np.fft.rfft(rng.standard_normal(len(tt))) / (1 + ((f - fc) / 1800) ** 2), len(tt))
+        foot = -foot
+        put(dry, t, crunch / np.abs(crunch).max() * env * rng.uniform(0.020, 0.028), 0.5 + 0.09 * foot)
+        t += rng.uniform(0.66, 0.76)
 # reverb on the pitched layer
 R = int(5 * SR)
 ti = np.arange(R) / SR
