@@ -49,3 +49,19 @@ python3 src/mindful.py
 ```bash
 cd src && python3 orgel.py
 ```
+
+## 頭を静めるための候補4曲 (`mp3/calm_*.mp3`)
+
+各5分。打楽器も急な音の立ち上がりもなし。考え方の違う4案で、合うものを選ぶ前提。
+
+| ファイル | 考え方 |
+|---|---|
+| `calm_1_brown_drift` | ブラウンノイズ＋低い持続音。出来事が何も起きない、覆い隠すための音 |
+| `calm_2_steady_pulse` | 66BPMで同じ五音の音型を繰り返す。先が読める規則的な拍 |
+| `calm_3_soft_rain` | 雨のようなノイズ＋22秒ごとに変わる暖かい和音 |
+| `calm_4_slow_tide` | 波の形に揺れるノイズ＋ゆっくり膨らむ低い音 |
+
+```bash
+python3 src/calm.py        # 全部
+python3 src/calm.py 2 4    # 番号で絞り込み
+```
