@@ -1,0 +1,457 @@
+<title>夜会の庭</title>
+<meta name="claude:search" content="夜の城の庭を音と光で再現する、静かに過ごすためのアプリ。行灯の灯りが堀の水面に映り、水音、松風、虫の声、琴、遠い鐘が自動で鳴り続ける。季節、灯りの数、各音の大きさ、呼吸に合わせた明滅、タイマーを調整できる。環境音アプリ、アンビエント、瞑想、リラックス用。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+<style>
+/* layout: one full-bleed night scene; a single quiet control sheet rises from the bottom */
+:root{
+  color-scheme:dark;
+  --night:#070b18;      /* sky at the zenith */
+  --indigo:#141c38;     /* sky near the wall */
+  --stone:#0b0e17;      /* wall and roof silhouettes */
+  --lamp:#ffb45e;       /* andon light */
+  --paper:#f3e6cf;      /* text, washi white */
+  --dim:#9a927f;        /* secondary text */
+  --sheet:rgba(12,15,26,.86);
+  --line:rgba(243,230,207,.16);
+  --display:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+}
+html,body{height:100%}
+body{background:var(--night);color:var(--paper);font-family:var(--body);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:1.1rem;
+  padding-block:calc(env(safe-area-inset-top,0px) + 2rem) calc(env(safe-area-inset-bottom,0px) + 3rem);
+  padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));
+  background:linear-gradient(to top,rgba(7,11,24,.92),rgba(7,11,24,.35) 55%,rgba(7,11,24,0));transition:opacity 1.8s}
+#gate.gone{opacity:0;pointer-events:none}
+#gate h1{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,9vw,4.2rem);letter-spacing:.18em;margin:0;line-height:1.15}
+#gate p{margin:0;max-width:30em;color:var(--dim);line-height:1.9;font-size:.95rem}
+#enter{align-self:flex-start;font-family:var(--display);font-size:1.15rem;letter-spacing:.3em;
+  padding:.85em 1.6em .85em 1.9em;border:1px solid var(--lamp);color:var(--lamp);border-radius:2px}
+#enter:hover{background:rgba(255,180,94,.12)}
+
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;
+  padding-block:.6rem calc(env(safe-area-inset-bottom,0px) + .7rem);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  transition:opacity 1.2s}
+#bar.quiet{opacity:0;pointer-events:none}
+#bar button{font-size:.85rem;letter-spacing:.12em;color:var(--dim);padding:.6em .9em;border:1px solid var(--line);border-radius:2px;background:rgba(7,11,24,.45)}
+#bar button:hover{color:var(--paper)}
+#left{font-size:.8rem;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:78%;overflow-y:auto;background:var(--sheet);
+  border-top:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  padding-block:1.1rem calc(env(safe-area-inset-bottom,0px) + 1.2rem);
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));
+  transform:translateY(105%);transition:transform .45s ease}
+#sheet.open{transform:none}
+.inner{max-width:560px;margin:0 auto;display:grid;gap:1.15rem}
+.head{display:flex;justify-content:space-between;align-items:baseline}
+.head h2{font-family:var(--display);font-weight:500;font-size:1.15rem;letter-spacing:.2em;margin:0}
+.head button{color:var(--dim);font-size:.85rem;letter-spacing:.1em;padding:.4em .2em}
+.group{display:grid;gap:.7rem}
+.group h3{margin:0;font-size:.72rem;font-weight:500;color:var(--dim);letter-spacing:.24em}
+.row{display:grid;grid-template-columns:5.2em 1fr;align-items:center;gap:.8rem}
+.row label{font-family:var(--display);font-size:1rem;letter-spacing:.1em}
+.row small{display:block;font-family:var(--body);font-size:.68rem;color:var(--dim);letter-spacing:.04em}
+input[type=range]{width:100%;accent-color:var(--lamp);height:1.6rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chips button{padding:.5em 1em;border:1px solid var(--line);border-radius:2px;font-size:.9rem;color:var(--dim);letter-spacing:.1em}
+.chips button[aria-pressed=true]{border-color:var(--lamp);color:var(--lamp)}
+.note{font-size:.72rem;color:var(--dim);line-height:1.7;margin:0}
+@media (prefers-reduced-motion:reduce){#gate,#bar,#sheet{transition:none}}
+</style>
+
+<canvas id="scene" aria-label="夜の城の庭。行灯の灯りが水面に映っている"></canvas>
+
+<div id="gate">
+  <h1>夜会の庭</h1>
+  <p>城の堀ばたに行灯が並ぶ夜。水の音、松を渡る風、遠くの鐘。何もしなくていい時間のための場所です。イヤホンか、小さめの音のスピーカーでどうぞ。</p>
+  <button id="enter" type="button">門をくぐる</button>
+</div>
+
+<div id="bar" class="quiet">
+  <button id="openSheet" type="button">しつらえ</button>
+  <span id="left"></span>
+  <button id="full" type="button">全画面</button>
+</div>
+
+<div id="sheet" aria-label="しつらえ">
+  <div class="inner">
+    <div class="head"><h2>しつらえ</h2><button id="closeSheet" type="button">閉じる</button></div>
+
+    <div class="group">
+      <h3>季節</h3>
+      <div class="chips" id="season">
+        <button type="button" data-v="spring">春 桜</button>
+        <button type="button" data-v="summer">夏 蛍</button>
+        <button type="button" data-v="autumn">秋 紅葉</button>
+        <button type="button" data-v="winter">冬 雪</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>音</h3>
+      <div class="row"><label for="s-water">水<small>堀と遣り水</small></label><input id="s-water" type="range" min="0" max="100"></div>
+      <div class="row"><label for="s-wind">風<small>松風</small></label><input id="s-wind" type="range" min="0" max="100"></div>
+      <div class="row"><label for="s-insect">虫<small>鈴虫</small></label><input id="s-insect" type="range" min="0" max="100"></div>
+      <div class="row"><label for="s-koto">琴<small>ときどき一音</small></label><input id="s-koto" type="range" min="0" max="100"></div>
+      <div class="row"><label for="s-bell">鐘<small>遠くの寺</small></label><input id="s-bell" type="range" min="0" max="100"></div>
+      <div class="row"><label for="s-drone">余韻<small>低い持続音</small></label><input id="s-drone" type="range" min="0" max="100"></div>
+      <div class="row"><label for="s-master">全体<small>音量</small></label><input id="s-master" type="range" min="0" max="100"></div>
+    </div>
+
+    <div class="group">
+      <h3>光</h3>
+      <div class="row"><label for="s-lamps">行灯<small>数</small></label><input id="s-lamps" type="range" min="3" max="15"></div>
+      <div class="row"><label for="s-glow">明るさ<small>灯りの強さ</small></label><input id="s-glow" type="range" min="20" max="100"></div>
+      <div class="chips" id="breath">
+        <button type="button" data-v="off">ゆらぎのみ</button>
+        <button type="button" data-v="on">呼吸に合わせる（11秒）</button>
+      </div>
+      <p class="note">呼吸に合わせると、灯りが5.5秒かけて明るくなり、5.5秒かけて暗くなります。明るくなる間に吸い、暗くなる間に吐きます。</p>
+    </div>
+
+    <div class="group">
+      <h3>おひらき</h3>
+      <div class="chips" id="timer">
+        <button type="button" data-v="0">なし</button>
+        <button type="button" data-v="10">10分</button>
+        <button type="button" data-v="20">20分</button>
+        <button type="button" data-v="40">40分</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const DEF = {season:'autumn', water:55, wind:35, insect:30, koto:35, bell:40, drone:25, master:70,
+             lamps:9, glow:75, breath:'off', timer:'0'};
+let S = {...DEF};
+try { Object.assign(S, JSON.parse(localStorage.getItem('yakai') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('yakai', JSON.stringify(S)); } catch (e) {} };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ------------------------------------------------------------------ light */
+const cv = $('scene'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const rnd = (() => { let s = 20240917; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+const stars = Array.from({length: 90}, () => ({x: rnd(), y: rnd() * .5, r: .4 + rnd() * 1.1, p: rnd() * 6.28}));
+const leaves = Array.from({length: 170}, () => {
+  const a = rnd() * 6.28, d = Math.sqrt(rnd());
+  return {x: Math.cos(a) * d, y: Math.sin(a) * d * .62, r: .5 + rnd(), p: rnd() * 6.28, k: rnd()};
+});
+const drift = Array.from({length: 26}, () => ({x: rnd(), y: rnd(), v: .25 + rnd() * .5, p: rnd() * 6.28, s: .6 + rnd() * .8}));
+const SEASON = {
+  spring: {a: [255, 190, 205], b: [255, 228, 232], fall: [255, 214, 222], sky: [26, 24, 52]},
+  summer: {a: [96, 168, 110], b: [170, 214, 150], fall: [214, 255, 150], sky: [14, 30, 50]},
+  autumn: {a: [226, 84, 44], b: [246, 170, 60], fall: [240, 120, 50], sky: [20, 28, 56]},
+  winter: {a: [150, 170, 200], b: [226, 234, 246], fall: [240, 244, 252], sky: [18, 24, 44]},
+};
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+addEventListener('resize', resize); resize();
+const flick = (t, p) => .5 + .5 * (Math.sin(t * 1.7 + p) * .5 + Math.sin(t * 4.3 + p * 2.1) * .3 + Math.sin(t * 9.1 + p * 3.7) * .2);
+const breathAt = t => S.breath === 'on' ? .55 + .45 * (.5 - .5 * Math.cos(2 * Math.PI * t / 11)) : 1;
+
+function glow(x, y, r, rgb, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.35, `rgba(${rgb},${a * .35})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function roof(cx, y, w, h) {             // tiled roof with upturned eaves
+  g.beginPath(); g.moveTo(cx - w * .62, y);
+  g.quadraticCurveTo(cx - w * .34, y - h * .2, cx - w * .2, y - h);
+  g.lineTo(cx + w * .2, y - h); g.quadraticCurveTo(cx + w * .34, y - h * .2, cx + w * .62, y);
+  g.closePath(); g.fill();
+}
+function draw(ms) {
+  const t = window.__T !== undefined ? window.__T : ms / 1000, se = SEASON[S.season], gl = S.glow / 100, br = breathAt(t);
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const y0 = H * .62, u = Math.min(W, H * 1.4);
+  // sky
+  let sky = g.createLinearGradient(0, 0, 0, y0);
+  sky.addColorStop(0, '#070b18'); sky.addColorStop(1, `rgb(${se.sky})`);
+  g.fillStyle = sky; g.fillRect(0, 0, W, y0);
+  for (const s of stars) {
+    g.globalAlpha = .25 + .45 * (.5 + .5 * Math.sin(t * .6 + s.p));
+    g.fillStyle = '#f3e6cf'; g.beginPath(); g.arc(s.x * W, s.y * H, s.r, 0, 6.28); g.fill();
+  }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'lighter';
+  glow(W * .16, H * .16, u * .26, '225,225,255', .16);
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#eceadf'; g.beginPath(); g.arc(W * .16, H * .16, u * .028, 0, 6.28); g.fill();
+
+  // lit tree behind the wall
+  const tx = W * .3, ty = y0 - u * .25, tr = u * .2;
+  g.globalCompositeOperation = 'lighter';
+  glow(tx, ty + tr * .2, tr * 1.7, se.a.join(','), .2 * gl * br);
+  for (const l of leaves) {
+    const c = l.k < .5 ? se.a : se.b, a = (.1 + .16 * (.5 + .5 * Math.sin(t * .5 + l.p))) * gl * br;
+    g.fillStyle = `rgba(${c},${a})`;
+    g.beginPath(); g.arc(tx + l.x * tr + Math.sin(t * .3 + l.p) * 2, ty + l.y * tr, l.r * u * .013, 0, 6.28); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#0b0e17'; g.fillRect(tx - u * .008, ty + tr * .3, u * .016, y0 - ty);
+
+  // turret and wall
+  const cx = W * .72, bw = u * .2, wallTop = y0 - u * .075;
+  g.fillStyle = '#0b0e17';
+  g.fillRect(cx - bw * .42, wallTop - u * .13, bw * .84, u * .13);
+  roof(cx, wallTop - u * .125, bw, u * .05);
+  g.fillRect(cx - bw * .3, wallTop - u * .225, bw * .6, u * .06);
+  roof(cx, wallTop - u * .222, bw * .76, u * .058);
+  g.fillStyle = '#0e1220'; g.fillRect(0, wallTop, W, y0 - wallTop);
+  g.fillStyle = '#0b0e17'; g.fillRect(0, wallTop - u * .012, W, u * .014);
+  // window light in the turret
+  g.fillStyle = `rgba(255,190,110,${.35 * gl})`; g.fillRect(cx - bw * .05, wallTop - u * .09, bw * .1, u * .03);
+
+  // water
+  let wat = g.createLinearGradient(0, y0, 0, H);
+  wat.addColorStop(0, '#0a1020'); wat.addColorStop(1, '#04060d');
+  g.fillStyle = wat; g.fillRect(0, y0, W, H - y0);
+  g.globalCompositeOperation = 'lighter';
+  // tree reflection
+  for (let k = 0; k < 9; k++) {
+    const yy = y0 + (k + .6) * (H - y0) / 11, wob = Math.sin(t * .7 + k * 1.3) * u * .012;
+    g.fillStyle = `rgba(${se.a},${.05 * gl * br * (1 - k / 10)})`;
+    g.beginPath(); g.ellipse(tx + wob, yy, tr * (.75 - k * .04), u * .006, 0, 0, 6.28); g.fill();
+  }
+  // lanterns and their reflections
+  const n = S.lamps, lh = u * .034;
+  for (let i = 0; i < n; i++) {
+    const x = W * (.06 + .88 * (n === 1 ? .5 : i / (n - 1))), f = (.78 + .22 * flick(t, i * 2.4)) * gl * br;
+    glow(x, y0 - lh * .9, lh * 5.5, '255,170,80', .34 * f);
+    for (let k = 0; k < 10; k++) {
+      const yy = y0 + lh * .3 + k * lh * .62, wob = Math.sin(t * 1.1 + k * .9 + i) * lh * (.1 + k * .05);
+      g.fillStyle = `rgba(255,176,90,${.2 * f * (1 - k / 10.5)})`;
+      g.beginPath(); g.ellipse(x + wob, yy, lh * (.34 + k * .02), lh * .12, 0, 0, 6.28); g.fill();
+    }
+  }
+  g.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < n; i++) {
+    const x = W * (.06 + .88 * (n === 1 ? .5 : i / (n - 1))), f = (.78 + .22 * flick(t, i * 2.4)) * gl * br;
+    g.fillStyle = '#0b0e17'; g.fillRect(x - lh * .36, y0 - lh * 1.62, lh * .72, lh * .12);
+    g.fillRect(x - lh * .05, y0 - lh * .25, lh * .1, lh * .25);
+    const p = g.createLinearGradient(0, y0 - lh * 1.5, 0, y0 - lh * .25);
+    p.addColorStop(0, `rgba(255,214,150,${.55 + .4 * f})`); p.addColorStop(1, `rgba(255,150,60,${.5 + .4 * f})`);
+    g.fillStyle = p; g.fillRect(x - lh * .29, y0 - lh * 1.5, lh * .58, lh * 1.25);
+  }
+  // drifting petals / fireflies / leaves / snow
+  if (!reduced) {
+    g.globalCompositeOperation = 'lighter';
+    for (const d of drift) {
+      let x, y, a, r;
+      if (S.season === 'summer') {
+        x = (d.x + Math.sin(t * .11 * d.v + d.p) * .08) * W; y = y0 - u * .02 - (.5 + .5 * Math.sin(t * .17 * d.v + d.p * 2)) * u * .22;
+        a = Math.max(0, Math.sin(t * .8 * d.v + d.p)) * .8; r = u * .0045;
+      } else {
+        const sp = S.season === 'winter' ? .012 : .02;
+        y = ((d.y + t * sp * d.v) % 1) * y0; x = (d.x + Math.sin(t * .4 * d.v + d.p) * .03) * W;
+        a = .5 * Math.min(1, y / (y0 * .2)) * Math.min(1, (y0 - y) / (y0 * .15)); r = u * .0038 * d.s;
+      }
+      g.fillStyle = `rgba(${se.fall},${a * (.4 + .6 * gl)})`;
+      g.beginPath(); g.arc(x, y, r, 0, 6.28); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  if (window.__T === undefined) requestAnimationFrame(draw);
+}
+window.__draw = draw;   // lets the loop-video renderer step time by hand
+requestAnimationFrame(draw);
+
+/* ------------------------------------------------------------------ sound */
+let ac = null, bus = {}, timers = [], endAt = 0;
+const lvl = k => Math.pow(S[k] / 100, 1.6);
+function makeNoise(sec) {
+  const b = ac.createBuffer(2, ac.sampleRate * sec, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  return b;
+}
+function makeImpulse(sec, tau) {
+  const b = ac.createBuffer(2, ac.sampleRate * sec, ac.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c); let lp = 0;
+    for (let i = 0; i < d.length; i++) { lp += ((Math.random() * 2 - 1) - lp) * .35; d[i] = lp * Math.exp(-i / ac.sampleRate / tau); }
+  }
+  return b;
+}
+function lfo(freq, depth, target) { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = freq; a.gain.value = depth; o.connect(a).connect(target); o.start(); }
+function loopNoise(buf) { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, Math.random() * 3); return s; }
+
+function startAudio() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const master = ac.createGain(); master.gain.value = 0;
+  const lim = ac.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6;
+  master.connect(lim).connect(ac.destination);
+  const rev = ac.createConvolver(); rev.buffer = makeImpulse(5, 1.1);
+  const wet = ac.createGain(); wet.gain.value = .9; rev.connect(wet).connect(master);
+  const nb = makeNoise(5);
+  const mk = () => { const a = ac.createGain(); a.gain.value = 0; a.connect(master); return a; };
+  bus = {master, rev, water: mk(), wind: mk(), insect: mk(), koto: mk(), bell: mk(), drone: mk()};
+
+  // water: a broad wash plus a brighter trickle that never repeats exactly
+  const w1 = ac.createBiquadFilter(); w1.type = 'bandpass'; w1.frequency.value = 1100; w1.Q.value = .5;
+  const w1g = ac.createGain(); w1g.gain.value = .22; lfo(.13, .06, w1g.gain); lfo(.31, .04, w1g.gain);
+  loopNoise(nb).connect(w1).connect(w1g).connect(bus.water);
+  const w2 = ac.createBiquadFilter(); w2.type = 'bandpass'; w2.frequency.value = 2600; w2.Q.value = 2.2;
+  const w2g = ac.createGain(); w2g.gain.value = .05;
+  loopNoise(nb).connect(w2).connect(w2g).connect(bus.water);
+  timers.push(setInterval(() => {
+    const t = ac.currentTime;
+    w2.frequency.setTargetAtTime(1900 + Math.random() * 1800, t, .12);
+    w2g.gain.setTargetAtTime(.02 + Math.random() * .07, t, .1);
+  }, 170));
+
+  // wind in the pines
+  const wf = ac.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 420; wf.Q.value = .7;
+  const wg = ac.createGain(); wg.gain.value = .35;
+  lfo(.047, .22, wg.gain); lfo(.11, .08, wg.gain); lfo(.06, 160, wf.frequency);
+  loopNoise(nb).connect(wf).connect(wg).connect(bus.wind);
+
+  // drone: open fifth, slowly beating
+  const df = ac.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 500; df.connect(bus.drone); df.connect(rev);
+  for (const [f, a] of [[73.42, .16], [73.58, .12], [110, .09], [110.25, .07], [146.83, .03]]) {
+    const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.value = f; og.gain.value = a;
+    o.connect(og).connect(df); o.start();
+  }
+
+  timers.push(setInterval(schedule, 250));
+  applyLevels(4);
+}
+function applyLevels(tc = .4) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  const winter = S.season === 'winter';
+  bus.master.gain.setTargetAtTime(lvl('master') * 1.1, t, tc);
+  bus.water.gain.setTargetAtTime(lvl('water'), t, tc);
+  bus.wind.gain.setTargetAtTime(lvl('wind'), t, tc);
+  bus.insect.gain.setTargetAtTime(winter ? 0 : lvl('insect') * .5, t, tc);
+  bus.koto.gain.setTargetAtTime(lvl('koto') * .9, t, tc);
+  bus.bell.gain.setTargetAtTime(lvl('bell'), t, tc);
+  bus.drone.gain.setTargetAtTime(lvl('drone'), t, tc);
+}
+
+// ---- events scheduled a little ahead of time
+const SCALE = [293.66, 311.13, 392.00, 440.00, 466.16, 587.33, 622.25, 783.99];  // D Eb G A Bb (miyako-bushi)
+let nextKoto = 0, nextBell = 0, nextBug = [0, 0, 0], kIdx = 3;
+function pluck(f, when, vel) {
+  const o = ac.createOscillator(), o2 = ac.createOscillator(), a = ac.createGain(), lp = ac.createBiquadFilter();
+  o.type = 'triangle'; o2.type = 'sine'; o2.frequency.value = f * 2;
+  o.frequency.setValueAtTime(f * 1.012, when); o.frequency.exponentialRampToValueAtTime(f, when + .09);
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, when); lp.frequency.exponentialRampToValueAtTime(700, when + 1.6);
+  a.gain.setValueAtTime(0, when); a.gain.linearRampToValueAtTime(vel, when + .006); a.gain.exponentialRampToValueAtTime(.0004, when + 4.5);
+  const h = ac.createGain(); h.gain.value = .22;
+  o.connect(lp); o2.connect(h).connect(lp); lp.connect(a); a.connect(bus.koto);
+  const send = ac.createGain(); send.gain.value = .5; a.connect(send).connect(bus.rev); send.gain.setValueAtTime(.5, when);
+  const sg = ac.createGain(); sg.gain.value = lvl('koto'); send.disconnect(); a.connect(sg).connect(bus.rev);
+  o.start(when); o2.start(when); o.stop(when + 4.8); o2.stop(when + 4.8);
+}
+function toll(when) {
+  const f0 = 92;
+  for (const [m, amp, dec] of [[1, .5, 11], [2.0, .3, 8], [2.76, .2, 5], [3.5, .1, 3.2], [5.4, .05, 1.6]]) {
+    const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = f0 * m;
+    a.gain.setValueAtTime(0, when); a.gain.linearRampToValueAtTime(amp * .5, when + .03); a.gain.exponentialRampToValueAtTime(.0004, when + dec);
+    const sg = ac.createGain(); sg.gain.value = lvl('bell') * .8;
+    o.connect(a); a.connect(bus.bell); a.connect(sg).connect(bus.rev);
+    o.start(when); o.stop(when + dec + .2);
+  }
+}
+function chirp(when, voice) {           // suzumushi: a long shimmering ring
+  const f = [4050, 4380, 3820][voice], dur = .9 + Math.random() * .7;
+  const o = ac.createOscillator(), a = ac.createGain(), tr = ac.createOscillator(), trg = ac.createGain(), pan = ac.createStereoPanner();
+  o.frequency.value = f + Math.random() * 40; tr.frequency.value = 26 + voice * 3; trg.gain.value = .5;
+  a.gain.setValueAtTime(0, when); a.gain.linearRampToValueAtTime(.05, when + .25); a.gain.linearRampToValueAtTime(0, when + dur);
+  const am = ac.createGain(); am.gain.value = .5; tr.connect(trg).connect(am.gain);
+  pan.pan.value = [-.6, .5, .1][voice];
+  o.connect(am).connect(a).connect(pan).connect(bus.insect);
+  o.start(when); tr.start(when); o.stop(when + dur + .1); tr.stop(when + dur + .1);
+}
+function schedule() {
+  const t = ac.currentTime;
+  if (endAt) {
+    const rest = endAt - Date.now();
+    $('left').textContent = rest > 0 ? 'おひらきまで ' + Math.ceil(rest / 60000) + '分' : '';
+    if (rest < 25000) bus.master.gain.setTargetAtTime(0, t, 7);
+    if (rest < -15000) { ac.suspend(); endAt = 0; S.timer = '0'; chips('timer'); $('left').textContent = 'おひらき'; }
+  }
+  if (t > nextKoto - .3) {
+    if (nextKoto && S.koto > 0) {
+      const count = Math.random() < .55 ? 1 : (Math.random() < .7 ? 2 : 3); let w = Math.max(t, nextKoto);
+      for (let i = 0; i < count; i++) {
+        kIdx = Math.max(0, Math.min(SCALE.length - 1, kIdx + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+        pluck(SCALE[kIdx], w, .16 + Math.random() * .08); w += .9 + Math.random() * 1.3;
+      }
+    }
+    nextKoto = t + 7 + Math.random() * 12;
+  }
+  if (t > nextBell - .3) {
+    if (nextBell && S.bell > 0) toll(Math.max(t, nextBell));
+    nextBell = t + (nextBell ? 70 + Math.random() * 60 : 25);
+  }
+  for (let v = 0; v < 3; v++) if (t > nextBug[v] - .3) {
+    if (nextBug[v] && S.insect > 0 && S.season !== 'winter') chirp(Math.max(t, nextBug[v]), v);
+    nextBug[v] = t + 1.6 + Math.random() * (S.season === 'autumn' ? 2.5 : 6) + v;
+  }
+}
+
+/* --------------------------------------------------------------- controls */
+function chips(group) {
+  for (const b of $(group).children) b.setAttribute('aria-pressed', String(b.dataset.v === String(S[group])));
+}
+for (const k of ['water', 'wind', 'insect', 'koto', 'bell', 'drone', 'master', 'lamps', 'glow']) {
+  const el = $('s-' + k); el.value = S[k];
+  el.addEventListener('input', () => { S[k] = +el.value; applyLevels(); save(); });
+}
+for (const grp of ['season', 'breath', 'timer']) {
+  chips(grp);
+  $(grp).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S[grp] = b.dataset.v; chips(grp); save();
+    if (grp === 'season') applyLevels(2);
+    if (grp === 'timer') setTimer();
+  });
+}
+function setTimer() {
+  const m = +S.timer; endAt = m ? Date.now() + m * 60000 : 0; $('left').textContent = '';
+  if (ac && ac.state === 'suspended') ac.resume();
+  applyLevels(2);
+}
+let lock = null;
+async function keepAwake() { try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ac) keepAwake(); });
+
+$('enter').addEventListener('click', () => {
+  startAudio(); setTimer(); keepAwake();
+  $('gate').classList.add('gone'); $('bar').classList.remove('quiet');
+  idle();
+});
+$('openSheet').addEventListener('click', () => { $('sheet').classList.add('open'); $('bar').classList.add('quiet'); });
+$('closeSheet').addEventListener('click', () => { $('sheet').classList.remove('open'); $('bar').classList.remove('quiet'); idle(); });
+$('full').addEventListener('click', () => {
+  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  if (p && p.catch) p.catch(() => {});
+});
+let idleT = 0;
+function idle() {                       // the bar fades away; any touch brings it back
+  clearTimeout(idleT);
+  if ($('gate').classList.contains('gone') && !$('sheet').classList.contains('open')) {
+    $('bar').classList.remove('quiet');
+    idleT = setTimeout(() => { if (!$('sheet').classList.contains('open')) $('bar').classList.add('quiet'); }, 6000);
+  }
+}
+cv.addEventListener('pointerdown', () => { if ($('sheet').classList.contains('open')) { $('closeSheet').click(); } else idle(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('closeSheet').click(); });
+})();
+</script>

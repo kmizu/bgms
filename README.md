@@ -65,3 +65,15 @@ cd src && python3 orgel.py
 python3 src/calm.py        # 全部
 python3 src/calm.py 2 4    # 番号で絞り込み
 ```
+
+## 夜会の庭（音と光のアプリ／ループ動画）
+
+夜の城の庭を再現する試み。行灯の灯りが堀に映り、水音・松風・鈴虫・琴・遠い鐘が鳴り続ける。
+
+- `app/yakai.html` … アプリ本体（Artifact用のHTML断片。音はWeb Audioでその場で生成、季節・音量・灯り・呼吸同期・タイマーを調整可）
+- `video/yakai_loop.mp4` … 継ぎ目のない132秒ループ動画（1280×720、音つき、灯りは11秒周期で明滅）
+
+```bash
+python3 src/yakai_audio.py out.wav      # ループ音声
+node src/yakai_video.js frames_dir      # フレーム書き出し（Playwright）
+```
