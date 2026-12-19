@@ -9,6 +9,7 @@ import sys
 from songs import SONGS as S1
 from songs2 import SONGS as S2
 from songs3 import SONGS as S3
+from songs4 import SONGS as S4
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SF2 = os.environ.get('SF2', '/usr/share/sounds/sf2/FluidR3_GM.sf2')
@@ -32,7 +33,8 @@ def build(name, factory):
     if '--midi-only' in sys.argv:
         return info
     wav = os.path.join(ROOT, 'mp3', name + '.wav')
-    subprocess.run(['fluidsynth', '-ni', '-g', '0.7', '-r', '44100', '-F', wav, SF2, mid],
+    gain = '0.7' if name < '13' else '0.45'   # the fourth set is denser; 0.7 clipped it
+    subprocess.run(['fluidsynth', '-ni', '-g', gain, '-r', '44100', '-F', wav, SF2, mid],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     total = song.seconds(cut)
     fade = song.seconds(tail_bars * song.bar)
@@ -47,7 +49,7 @@ def build(name, factory):
 
 if __name__ == '__main__':
     only = [a for a in sys.argv[1:] if not a.startswith('--')]
-    for name, factory in S1 + S2 + S3:
+    for name, factory in S1 + S2 + S3 + S4:
         if only and not any(name.startswith(o) for o in only):
             continue
         n, title, bpm, ls, le, total = build(name, factory)
