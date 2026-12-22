@@ -1,0 +1,307 @@
+{
+ "n_recordings": 147,
+ "n_duplicates": 3,
+ "n_calls": 697,
+ "n_recordings_with_calls": 104,
+ "choose_k": {
+  "2": {
+   "silhouette": 0.15,
+   "split_half_ari": 0.064
+  },
+  "3": {
+   "silhouette": 0.187,
+   "split_half_ari": 0.322
+  },
+  "4": {
+   "silhouette": 0.143,
+   "split_half_ari": 0.191
+  },
+  "5": {
+   "silhouette": 0.134,
+   "split_half_ari": 0.216
+  },
+  "6": {
+   "silhouette": 0.138,
+   "split_half_ari": 0.226
+  },
+  "7": {
+   "silhouette": 0.136,
+   "split_half_ari": 0.253
+  },
+  "8": {
+   "silhouette": 0.14,
+   "split_half_ari": 0.263
+  }
+ },
+ "variance_between_recordings": {
+  "dur": 0.52,
+  "ridge": 0.48,
+  "rise": 0.3,
+  "fall": 0.33,
+  "top_pos": 0.24,
+  "harmonic": 0.49,
+  "centroid": 0.56,
+  "spread": 0.54,
+  "am_depth": 0.5
+ },
+ "k": 3,
+ "types": {
+  "0": {
+   "calls": 429,
+   "recordings": 85,
+   "hashiboso_share": 0.01,
+   "dur": 0.273,
+   "ridge": 1255.386,
+   "rise": 96.899,
+   "fall": 101.206,
+   "top_pos": 0.333,
+   "harmonic": 0.413,
+   "centroid": 1295.429,
+   "spread": 240.615,
+   "am_depth": 0.231
+  },
+  "1": {
+   "calls": 232,
+   "recordings": 60,
+   "hashiboso_share": 0.24,
+   "dur": 0.371,
+   "ridge": 1454.03,
+   "rise": 130.276,
+   "fall": 148.579,
+   "top_pos": 0.323,
+   "harmonic": 0.285,
+   "centroid": 1471.777,
+   "spread": 379.993,
+   "am_depth": 0.188
+  },
+  "2": {
+   "calls": 36,
+   "recordings": 15,
+   "hashiboso_share": 0.0,
+   "dur": 0.145,
+   "ridge": 775.734,
+   "rise": 26.916,
+   "fall": 38.76,
+   "top_pos": 0.424,
+   "harmonic": 0.228,
+   "centroid": 876.331,
+   "spread": 359.595,
+   "am_depth": 0.376
+  }
+ },
+ "gap_percentiles_5_25_50_75_95": [
+  0.15,
+  0.28,
+  0.4,
+  0.75,
+  5.81
+ ],
+ "bouts": {
+  "count": 219,
+  "size_hist": {
+   "1": 61,
+   "2": 50,
+   "3": 30,
+   "4": 23,
+   "5": 23,
+   "6": 17,
+   "7": 5,
+   "8": 4,
+   "9": 2,
+   "11": 1,
+   "13": 2,
+   "15": 1
+  }
+ },
+ "interval_percentiles_5_25_50_75_95": [
+  0.47,
+  0.59,
+  0.71,
+  0.92,
+  1.16
+ ],
+ "interval_cv_median": 0.09,
+ "repeatability": {
+  "n": {
+   "icc": 0.19,
+   "p": 0.0222,
+   "recordings": 32,
+   "bouts": 118
+  },
+  "interval": {
+   "icc": 0.36,
+   "p": 0.0032,
+   "recordings": 24,
+   "bouts": 74
+  },
+  "dur": {
+   "icc": 0.41,
+   "p": 0.0002,
+   "recordings": 32,
+   "bouts": 118
+  },
+  "ridge": {
+   "icc": 0.41,
+   "p": 0.0002,
+   "recordings": 32,
+   "bouts": 118
+  },
+  "harmonic": {
+   "icc": 0.37,
+   "p": 0.0002,
+   "recordings": 32,
+   "bouts": 118
+  }
+ },
+ "uncut_size_hist": {
+  "1": 48,
+  "2": 37,
+  "3": 18,
+  "4": 16,
+  "5": 16,
+  "6": 13,
+  "7": 5,
+  "8": 1,
+  "9": 1,
+  "13": 1
+ },
+ "count_vs_duration": {
+  "rho": -0.115,
+  "p": 0.2525,
+  "n": 104
+ },
+ "count_vs_interval": {
+  "rho": -0.192,
+  "p": 0.0692,
+  "n": 92
+ },
+ "count_vs_clearness": {
+  "rho": 0.016,
+  "p": 0.871,
+  "n": 104
+ },
+ "next_call_perplexity": {
+  "0": 2.227,
+  "1": 1.833,
+  "2": 1.819,
+  "3": 1.84
+ },
+ "next_call_n": 478,
+ "same_type_as_previous": 0.774,
+ "lag_similarity": {
+  "1": {
+   "z": 3.61,
+   "p": 0.002,
+   "bouts": 158
+  },
+  "2": {
+   "z": -1.23,
+   "p": 0.8862,
+   "bouts": 108
+  },
+  "3": {
+   "z": -0.86,
+   "p": 0.7884,
+   "bouts": 78
+  },
+  "4": {
+   "z": -1.47,
+   "p": 0.9142,
+   "bouts": 55
+  },
+  "5": {
+   "z": -1.9,
+   "p": 0.976,
+   "bouts": 32
+  },
+  "6": {
+   "z": -1.32,
+   "p": 0.9042,
+   "bouts": 15
+  }
+ },
+ "mirror": {
+  "effect": 0.186,
+  "p": 0.1322,
+  "recordings": 56,
+  "bouts": 78
+ },
+ "mirror_power": {
+  "share=0 noise=0": 0.03,
+  "share=0.25 noise=0.5": 0.73,
+  "share=0.25 noise=1": 0.52,
+  "share=0.5 noise=0.5": 1.0,
+  "share=0.5 noise=1": 0.9,
+  "share=1 noise=0.5": 1.0,
+  "share=1 noise=1": 1.0
+ },
+ "first_vs_last": {
+  "dur": {
+   "mean_change": 0.007,
+   "p": 0.8046,
+   "recordings": 74
+  },
+  "ridge": {
+   "mean_change": -2.642,
+   "p": 0.9146,
+   "recordings": 74
+  },
+  "harmonic": {
+   "mean_change": -0.008,
+   "p": 0.7427,
+   "recordings": 74
+  },
+  "level": {
+   "mean_change": 0.469,
+   "p": 0.4199,
+   "recordings": 74
+  }
+ },
+ "season": {
+  "n": {
+   "breeding": 3.427,
+   "other": 3.296,
+   "p": 0.7698,
+   "n": [
+    32,
+    60
+   ]
+  },
+  "interval": {
+   "breeding": 0.757,
+   "other": 0.739,
+   "p": 0.7225,
+   "n": [
+    28,
+    54
+   ]
+  },
+  "dur": {
+   "breeding": 0.342,
+   "other": 0.348,
+   "p": 0.8704,
+   "n": [
+    32,
+    60
+   ]
+  },
+  "ridge": {
+   "breeding": 1279.169,
+   "other": 1286.114,
+   "p": 0.8278,
+   "n": [
+    32,
+    60
+   ]
+  },
+  "harmonic": {
+   "breeding": 0.371,
+   "other": 0.437,
+   "p": 0.0612,
+   "n": [
+    32,
+    60
+   ]
+  }
+ }
+}
