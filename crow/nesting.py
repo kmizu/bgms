@@ -6,6 +6,7 @@
   python3 nesting.py fetch     録音を取得する(カラスは Zenodo、朗読は LibriVox。合計 約1.5GB)
   python3 nesting.py measure   一声ずつ特徴を測る → nesting/calls.csv, nesting/speech.csv
   python3 nesting.py test      検査して比べる → nesting/results.csv(約1分。上の2つの csv があれば録音は不要)
+  python3 nesting.py scene     間の短い「ひと場面」の中だけで T1 と T2 をやり直す → nesting/scene.csv(同上)
 
 考え方: 人間の話し声では、句の切れ目が深いほど間が長く、声の変化も大きい。長い間のあとには短い間が続く。
 文字列をどの文法で書けるかは、有限個の並びでは決められない。そこで、切れ目の印を人間の朗読と同じ物差しで比べる。
@@ -15,6 +16,9 @@
   T3 位置            隣のまとまりの先頭どうしが、時間の近い「末尾と先頭」より似る(言葉なら正)
   T4 二段目の間      まとまりを1つの単位とみなして T1(言葉なら負)
   T5 二段目の深さ    まとまりを1つの単位とみなして T2(言葉なら正)
+
+test の T2 には、何分も空いた間も入る。朗読の間はほとんど1秒以内なので、句の切れ目の話をするときは scene の値を使う。
+T5 は、模擬データの「句の中に句」にも反応しないので、根拠に使わない。
 
 値は、近所(12声の範囲)だけで並べ替えた偽データに対する z 値。調子がゆっくり変わるだけでは反応しない。
 """
@@ -64,6 +68,8 @@ TESTS = ("T1", "T2", "T3", "T4", "T5")
 SPEECH_SIGN = np.array([-1, 1, 1, -1, 1])
 BOUT = 1.0      # カラスのまとまり: 無音がこの秒数以内(classify.py と同じ)
 WINDOW = 12     # 並べ替える範囲(声の数)
+SCENES = (1, 3, 10)  # ひと場面とみなす間の上限(秒)
+WEARER = 20.0   # level がこれ以上の声は、録音機を付けた本人とみなす(録音機は尾羽にある)
 NEAR = 6.0      # dB。装着マイクでは、同じ個体の声は音量が近い
 
 
@@ -154,7 +160,20 @@ def rank_corr(a, b):
 
 
 def standard(F):
-    return np.clip(np.nan_to_num((F - np.nanmean(F, 0)) / np.nanstd(F, 0)), -4, 4)
+    sd = np.nanstd(F, 0)
+    return np.clip(np.nan_to_num((F - np.nanmean(F, 0)) / np.where(sd > 0, sd, 1)), -4, 4)
+
+
+def scene_tests(t, X, cap, rng, n):
+    """cap 秒以上の間で場面を区切り、場面の中だけで並べ替えて T1 と T2 を調べる"""
+    k = np.flatnonzero(t[1:, 0] - t[:-1, 1] < cap)
+    if len(k) < 5:
+        return np.nan, np.nan
+    scene = np.cumsum(t[1:, 0] - t[:-1, 1] >= cap)[k]
+    g, c, p = rank(gaps(t)[k]), rank(change(X)[k]), np.flatnonzero(scene[1:] == scene[:-1])
+    f = lambda g: (np.mean(g[p] * g[p + 1]) if len(p) >= 4 else np.nan, np.mean(g * c))
+    null = np.array([f(g[np.lexsort((rng.random(len(g)), scene))]) for _ in range(n)])
+    return tuple(zscore(o, v) if v.std() > 0 else np.nan for o, v in zip(f(g), null.T))
 
 
 # ---- 模擬データ ----
@@ -183,14 +202,18 @@ def simulate(kind, n, rng):
 
 def check_one(kind):
     rng = np.random.default_rng(3)
-    return kind, np.array([all_tests(*simulate(kind, 400, rng), 0.6, rng, 150) for _ in range(40)])
+    out = []
+    for _ in range(40):
+        t, X = simulate(kind, 400, rng)
+        out.append([*all_tests(t, X, 0.6, rng, 150), *scene_tests(t, X, 10, rng, 150)])
+    return kind, np.array(out)
 
 
 def check():
     print("模擬データ40本ずつで |z| > 1.96 になった割合")
     with ProcessPoolExecutor(4) as ex:
         for kind, Z in ex.map(check_one, ("flat", "drift", "phrase", "nested")):
-            print(f"  {kind:7s}", "  ".join(f"{t} {np.mean(np.abs(z) > 1.96):4.0%}" for t, z in zip(TESTS, Z.T)))
+            print(f"  {kind:7s}", "  ".join(f"{t} {np.mean(np.abs(z) > 1.96):4.0%}" for t, z in zip((*TESTS, "場面内T1", "場面内T2"), Z.T)))
 
 
 # ---- 録音 ----
@@ -370,8 +393,74 @@ def test():
         print(f"{r[0]:7s} {r[1]:32s} {str(r[2]):>5s} " + " ".join(f"{str(v):>12s}" for v in r[3:]))
 
 
+def scene_sets():
+    """スペイン(全部の声)、スペイン(装着した本人らしい大きな声だけ)、日本"""
+    D = load("calls.csv")
+    A = [v for k, v in D.items() if CROW[k][0] == "adult"]
+    J = {}
+    for r in csv.DictReader(open(HERE / "data" / "calls.csv")):
+        if float(r["snr"]) >= 12:
+            J.setdefault(r["rec_id"], []).append([float(r[k]) for k in ("start", "end", "dur", "ridge", "centroid")])
+    J = [np.array(sorted(v)) for v in J.values() if len(v) >= 6]
+    return {"spain": [(t, F[:, :3]) for t, F in A],
+            "spain_wearer": [(t[m], F[m, :3]) for t, F in A if (m := F[:, 3] >= WEARER).sum() >= 6],
+            "japan": [(v[:, :2], np.log(v[:, 2:])) for v in J]}
+
+
+def scene_one(a):
+    """カラスの値と、同じ本数・同じ割合で短い間だけ残した朗読の値"""
+    cap, noise, seed = a
+    rng, S, H, crow = np.random.default_rng(seed), scene_sets(), list(load("speech.csv").values()), {}
+    if noise is None:
+        for k, X in S.items():
+            crow[k] = np.array([scene_tests(t, standard(F), cap, rng, 2000) for t, F in X])
+        return a, crow
+    for k, X in S.items():
+        sets = []
+        for _ in range(30):
+            Z = []
+            for t, _F in X:
+                h, F = H[rng.integers(len(H))]
+                i = rng.integers(0, len(h) - len(t))
+                h, F = h[i:i + len(t)], F[i:i + len(t), :3]
+                F = F + rng.normal(size=F.shape) * noise * np.nanstd(F, 0)
+                keep = np.mean(t[1:, 0] - t[:-1, 1] < cap)
+                Z.append(scene_tests(h, standard(F), np.quantile(h[1:, 0] - h[:-1, 1], keep) + 1e-6, rng, 120))
+            sets.append(Z)
+        crow[k] = np.array(sets)
+    return a, crow
+
+
+def scene():
+    SEEDS = (1, 2, 3, 4)
+    def pool(Z):
+        n = np.maximum(1, (~np.isnan(Z)).sum(-2))
+        return np.nansum(Z, -2) / np.sqrt(n)
+    jobs = [(c, None, 5) for c in SCENES] + [(c, e, s) for c in SCENES for e in (0.0, 1.0) for s in SEEDS]
+    with ProcessPoolExecutor(4) as ex:
+        R = dict(ex.map(scene_one, jobs))
+    rows = []
+    for c in SCENES:
+        for k in ("spain", "spain_wearer", "japan", "spain+japan"):
+            get = lambda d: np.concatenate([d[q] for q in k.split("+")], -2)
+            row = [c, k, *np.round(pool(get(R[c, None, 5])), 2)]
+            for e in (0.0, 1.0):
+                H = np.concatenate([pool(get(R[c, e, s])) for s in SEEDS])
+                row += [*np.round(H.mean(0), 2), *np.round((H * [-1, 1] > 1.64).mean(0), 2)]
+            rows.append(row)
+    head = ["max_gap_s", "crows", "T1", "T2"]
+    for e in ("speech", "noisy_speech"):
+        head += [f"{e}_T1", f"{e}_T2", f"{e}_T1_found", f"{e}_T2_found"]
+    with open(BASE / "scene.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(head)
+        w.writerows(rows)
+    for r in [head, *rows]:
+        print(" ".join(f"{str(v):>{max(6, len(h))}s}" for v, h in zip(r, head)))
+
+
 if __name__ == "__main__":
-    cmds = dict(check=check, fetch=fetch, measure=measure, test=test)
+    cmds = dict(check=check, fetch=fetch, measure=measure, test=test, scene=scene)
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     cmds[sys.argv[1]]()

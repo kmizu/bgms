@@ -36,6 +36,7 @@ pip install -r requirements.txt
 | `nesting.py fetch` | 個体に付けた録音機の音と、朗読を取得する(約1.5GB) | `nesting/audio/` |
 | `nesting.py measure` | 一声ずつ特徴を測る | `nesting/calls.csv`, `nesting/speech.csv` |
 | `nesting.py test` | 検査して比べる(`fetch` なしでも動く) | `nesting/results.csv` |
+| `nesting.py scene` | 間の短い「ひと場面」の中だけで検査し直す(同上) | `nesting/scene.csv` |
 
 ## 数値の読み方と限界
 
@@ -44,6 +45,7 @@ pip install -r requirements.txt
 - カラスの検出は BirdNET の確信度 0.25 以上。日本のカラスと判定された録音でも、雑音や別の個体の声が混ざりうる
 - 「ひと続き」は無音1秒以内で区切った。複数の個体の声が1本に混ざることがある
 - ハシボソガラスは録音が少なく、ハシブトガラスとの比較はしていない
+- `nesting/results.csv` の T2 には何分も空いた間も入る。句の切れ目の話には `nesting/scene.csv` を使う
 
 ## 録音元
 
