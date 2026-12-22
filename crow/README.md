@@ -28,6 +28,15 @@ pip install -r requirements.txt
 | `scenes.py measure` | 声を切り出し、出来事ごとにまとめて比べる | `scene/summary.csv`, `scene/data/` |
 | `scenes.py videos` | `scene/videos.csv` の動画がまだ公開されているか確かめる | 画面に表示 |
 
+鳴き声に「まとまりの中のまとまり」の印があるかは、`nesting.py` で調べます。人間の朗読と同じ物差しで比べます。
+
+| コマンド | すること | 出力 |
+|---|---|---|
+| `nesting.py check` | 答えの分かっている模擬データで検査を確かめる | 画面に表示 |
+| `nesting.py fetch` | 個体に付けた録音機の音と、朗読を取得する(約1.5GB) | `nesting/audio/` |
+| `nesting.py measure` | 一声ずつ特徴を測る | `nesting/calls.csv`, `nesting/speech.csv` |
+| `nesting.py test` | 検査して比べる(`fetch` なしでも動く) | `nesting/results.csv` |
+
 ## 数値の読み方と限界
 
 - `f0`(声の高さ)は1オクターブほど取り違えることがある。`harmonic`(澄み具合)も一声ごとには揺れる。1声の値でなく、まとめた傾向を見る
@@ -49,3 +58,6 @@ iNaturalist の公開 API を使います。xeno-canto にも日本のカラス�
 音声は各投稿者のもので、このリポジトリには入れていません(`audio/` は git の対象外)。
 投稿者・ライセンス・元ページは `data/recordings.csv` と `scene/recordings.csv` にあります。CC BY-NC の録音が多く、商用には使えません。
 図に使った録音は CC0 と CC BY のものです(投稿者は同じ表を参照)。
+
+`nesting/calls.csv` は [FASD13](https://zenodo.org/records/15843741)(Hoffman et al. 2025)のカラスの録音から測ったもので、
+元データと同じ CC BY-SA 4.0 です。朗読は LibriVox の録音(パブリックドメイン)です。
