@@ -163,14 +163,14 @@ def features(x, P, a, b, rel, db):
                 peak_pos=env.argmax() / len(env), am_rate=rate, am_depth=depth)
 
 
-def main():
+def main(base=HERE):
     win = {}
-    for r in csv.DictReader(open(HERE / "data" / "windows.csv")):
+    for r in csv.DictReader(open(base / "data" / "windows.csv")):
         if float(r["confidence"]) >= CONF:
             win.setdefault(r["rec_id"], []).append((float(r["start"]), float(r["end"])))
-    drop = {r["drop"] for r in csv.DictReader(open(HERE / "data" / "duplicates.csv"))}
+    drop = {r["drop"] for r in csv.DictReader(open(base / "data" / "duplicates.csv"))}
     n_all, rows = 0, []
-    for p in sorted((HERE / "audio").glob("*.wav")):
+    for p in sorted((base / "audio").glob("*.wav")):
         if p.stem in drop:
             continue
         x = load(p)
@@ -185,7 +185,7 @@ def main():
             row = dict(rec_id=p.stem, i=i, start=a * HOP / FS, end=b * HOP / FS, **features(x, P, a, b, rel, db))
             rows.append({k: (round(float(v), 4) if isinstance(v, (float, np.floating)) else v) for k, v in row.items()})
             i += 1
-    with open(HERE / "data" / "calls.csv", "w", newline="") as fo:
+    with open(base / "data" / "calls.csv", "w", newline="") as fo:
         w = csv.DictWriter(fo, FIELDS)
         w.writeheader()
         w.writerows(rows)

@@ -19,6 +19,15 @@ pip install -r requirements.txt
 | 5 | `classify.py` | 種類分け、回数・間隔・並びの検定 | `data/typed_calls.csv`, `data/bouts.csv`, `data/results.json` |
 | 6 | `figure.py` | 図を作る(日本語フォントに IPAゴシックを使用) | `figures/` |
 
+場面が分かる録音と動画は、別に扱います。
+
+| コマンド | すること | 出力 |
+|---|---|---|
+| `scenes.py find [語]` | 投稿者のメモに場面が書かれた録音を GBIF で探す(世界中のハシブトガラス・ハシボソガラス・ズキンガラス) | 画面に表示 |
+| `scenes.py fetch` | `scene/recordings.csv` の録音を取得する | `scene/audio/` |
+| `scenes.py measure` | 声を切り出し、出来事ごとにまとめて比べる | `scene/summary.csv`, `scene/data/` |
+| `scenes.py videos` | `scene/videos.csv` の動画がまだ公開されているか確かめる | 画面に表示 |
+
 ## 数値の読み方と限界
 
 - `f0`(声の高さ)は1オクターブほど取り違えることがある。`harmonic`(澄み具合)も一声ごとには揺れる。1声の値でなく、まとめた傾向を見る
@@ -32,8 +41,11 @@ pip install -r requirements.txt
 iNaturalist の公開 API を使います。xeno-canto にも日本のカラスの録音がありますが、robots.txt で AI による取得を
 断っているので使っていません(使うなら、利用者自身の API キーで取得してください)。
 
+場面つきの録音は GBIF で探しましたが、音声ファイルの置き場所は iNaturalist です。動画は YouTube から取得せず、リンクと、
+撮影者の説明を短く言い換えたものだけを載せています。
+
 ## 録音の権利
 
 音声は各投稿者のもので、このリポジトリには入れていません(`audio/` は git の対象外)。
-投稿者・ライセンス・元ページは `data/recordings.csv` にあります。CC BY-NC の録音が多く、商用には使えません。
+投稿者・ライセンス・元ページは `data/recordings.csv` と `scene/recordings.csv` にあります。CC BY-NC の録音が多く、商用には使えません。
 図に使った録音は CC0 と CC BY のものです(投稿者は同じ表を参照)。

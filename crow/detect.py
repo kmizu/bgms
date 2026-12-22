@@ -12,10 +12,10 @@ import birdnet
 HERE = Path(__file__).resolve().parent
 
 
-def main():
+def main(base=HERE):
     model = birdnet.load("acoustic", "2.4", "tf", library="litert")
     corvus = {s for s in model.species_list if s.startswith("Corvus ")}
-    files = sorted((HERE / "audio").glob("*.wav"))
+    files = sorted((base / "audio").glob("*.wav"))
     res = model.predict(files, overlap_duration_s=2.0, top_k=None, custom_species_list=corvus,
                         default_confidence_threshold=0.05)
     best = {}
@@ -24,7 +24,7 @@ def main():
         c = float(row["confidence"])
         if c > best.get(key, (0, ""))[0]:
             best[key] = (c, str(row["species_name"]).split("_")[0])
-    with open(HERE / "data" / "windows.csv", "w", newline="") as f:
+    with open(base / "data" / "windows.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["rec_id", "start", "end", "confidence", "species"])
         for k in sorted(best):
