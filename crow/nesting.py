@@ -19,6 +19,7 @@
 値は、近所(12声の範囲)だけで並べ替えた偽データに対する z 値。調子がゆっくり変わるだけでは反応しない。
 """
 import csv
+import itertools
 import subprocess
 import sys
 import time
@@ -48,6 +49,8 @@ CROW = {
     "AL_Azul_1015": ("cuckoo", 863817621, 1003692551, 2116332889, 2116335543),
     "AL_Azul_1008": ("cuckoo", 1984915752, 2116331239, 671304566, 671306683),
 }
+# 2019年の群れの大きさ。Baglione et al. (2025) の公開データ(Reproductive_Success_dataset.xlsx)から
+GROUP_SIZE = {"CW_Amarillo_1019": 2, "BD_Rosa_1004": 3, "BA_Amarilla_1010": 4, "BV_Morado_1012": 5, "BUCK_Azul_1011": 5}
 SPEECH = {
     "en_alice": "alice_in_wonderland_librivox/wonderland_ch_02_64kb.mp3",
     "en_artofwar": "art_of_war_librivox/art_of_war_03-04_sun_tzu_64kb.mp3",
@@ -140,6 +143,14 @@ def same_bird(t, X, loud, near, rng, n):
 def combine(Z):
     Z = np.asarray(Z, float)
     return np.nansum(Z, 0) / np.sqrt((~np.isnan(Z)).sum(0))
+
+
+def rank_corr(a, b):
+    """順位相関と、全通りの並べ替えによる片側 p 値(正の向き)"""
+    mid = lambda v: np.array([(v < x).sum() + (v == x).sum() / 2 for x in v])
+    a, b = mid(np.asarray(a, float)), mid(np.asarray(b, float))
+    f = lambda b: np.corrcoef(a, b)[0, 1]
+    return f(b), float(np.mean([f(np.array(q)) >= f(b) - 1e-9 for q in itertools.permutations(b)]))
 
 
 def standard(F):
@@ -342,6 +353,11 @@ def test():
     for kind in ("adult", "cuckoo"):
         K = [k for k in R if CROW[k][0] == kind]
         rows.append([kind, "combined", sum(len(D[k][0]) for k in K), *np.round(combine([R[k] for k in K]), 2)])
+    # 別の個体の声が混ざって出た印なら、群れが大きいほど強いはず
+    size = [(k, GROUP_SIZE[k]) for k in adults]
+    rc = [rank_corr([n for _, n in size], [s * R[k][i] for k, _ in size]) for i, s in enumerate(sign)]
+    rows.append(["adult", "rank_corr_with_group_size", "", *(round(a, 2) for a, _ in rc)])
+    rows.append(["adult", "one_sided_p_of_rank_corr", "", *(round(b, 3) for _, b in rc)])
     rows.append(["speech", "mean_of_100_sets", "", *np.round(H.mean(0), 2)])
     c = combine([R[k] for k in adults])
     rows.append(["speech", "share_detected", "", *np.round((H * sign > 1.64).mean(0), 2)])
